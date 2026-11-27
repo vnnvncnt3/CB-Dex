@@ -3,7 +3,7 @@ using Cardbooth.Client.Models;
 using Cardbooth.Client.Services;
 using Microsoft.AspNetCore.Components;
 
-namespace Cardbooth.Client.Components;
+namespace Cardbooth.Client.Components.Customer;
 
 public partial class CalendarGrid
 {

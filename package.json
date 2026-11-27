@@ -1,7 +1,7 @@
 {
   "name": "cardbooth",
   "version": "1.0.0",
-  "description": "A mobile-friendly reservation site for a Pokémon-themed photobooth. Built with Blazor WebAssembly, Tailwind CSS and Supabase.",
+  "description": "A mobile-friendly reservation site for a Pokémon-themed photobooth (\"cardbooth\"). Built with Blazor WebAssembly, Tailwind CSS and Supabase.",
   "main": "index.js",
   "scripts": {
     "css:build": "tailwindcss -i ./Cardbooth/Styles/tailwind.css -o ./Cardbooth/wwwroot/css/tailwind.css --minify",

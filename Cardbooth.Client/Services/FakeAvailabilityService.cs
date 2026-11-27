@@ -1,5 +1,6 @@
 namespace Cardbooth.Client.Services;
 
+// TODO: Replace FakeAvailabilityService with the Supabase implementation during database integration.
 public class FakeAvailabilityService : IAvailabilityService
 {
     private static readonly HashSet<DateOnly> UnavailableDates = new()

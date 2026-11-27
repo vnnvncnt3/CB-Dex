@@ -1,4 +1,4 @@
-namespace Cardbooth.Client.Pages.Home;
+namespace Cardbooth.Client.Pages.Customer.Home;
 
 public partial class Home
 {
