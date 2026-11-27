@@ -1,0 +1,253 @@
+using Cardbooth.Client.Models;
+
+namespace Cardbooth.Client.Services;
+
+// TODO: Replace FakeCardboothStore and all Fake* services with Supabase implementations during database integration.
+public class FakeCardboothStore
+{
+    private readonly List<BookingRequest> _requests;
+    private readonly List<BlockedDate> _blockedDates;
+
+    public bool IsVendorSignedIn { get; set; }
+    public string? SignedInVendorEmail { get; set; }
+
+    public FakeCardboothStore()
+    {
+        var approvedId1 = Guid.Parse("11111111-1111-1111-1111-111111111101");
+        var approvedId2 = Guid.Parse("11111111-1111-1111-1111-111111111102");
+
+        _requests =
+        [
+            new BookingRequest
+            {
+                Id = approvedId1,
+                Name = "Marco Reyes",
+                Organization = "CR8 Cebu Holiday Kickoff",
+                ContactNumber = "09170000001",
+                EventDate = new DateOnly(2026, 12, 5),
+                StartTime = new TimeOnly(13, 0),
+                EndTime = new TimeOnly(19, 0),
+                Venue = "3F, Ayala Malls Central Bloc, IT Park (CR8 Cebu)",
+                CardDesign = "holiday-red",
+                Notes = "Setup near the main pop-up corridor.",
+                Status = BookingStatus.Approved,
+                CreatedAt = new DateTime(2026, 11, 20, 9, 30, 0, DateTimeKind.Utc)
+            },
+            new BookingRequest
+            {
+                Id = approvedId2,
+                Name = "Andrea Lim",
+                Organization = "USC Engineering Week Booth",
+                ContactNumber = "09170000002",
+                EventDate = new DateOnly(2026, 12, 12),
+                StartTime = new TimeOnly(9, 0),
+                EndTime = new TimeOnly(17, 0),
+                Venue = "USC Talamban Campus",
+                CardDesign = "lightning",
+                Notes = "Covered walkway area.",
+                Status = BookingStatus.Approved,
+                CreatedAt = new DateTime(2026, 11, 22, 14, 15, 0, DateTimeKind.Utc)
+            },
+            new BookingRequest
+            {
+                Id = Guid.Parse("11111111-1111-1111-1111-111111111103"),
+                Name = "Paolo Tan",
+                Organization = "CSIT Year-End Socials",
+                ContactNumber = "09170000003",
+                EventDate = new DateOnly(2026, 12, 19),
+                StartTime = new TimeOnly(16, 0),
+                EndTime = new TimeOnly(21, 0),
+                Venue = "USC AS Building",
+                CardDesign = "holiday-green",
+                Notes = "Christmas party photo cards for students.",
+                Status = BookingStatus.Pending,
+                CreatedAt = new DateTime(2026, 11, 26, 11, 0, 0, DateTimeKind.Utc)
+            },
+            new BookingRequest
+            {
+                Id = Guid.Parse("11111111-1111-1111-1111-111111111104"),
+                Name = "Bea Mendoza",
+                Organization = "IT Park Creators Meetup",
+                ContactNumber = "09170000004",
+                EventDate = new DateOnly(2026, 12, 19),
+                StartTime = new TimeOnly(14, 0),
+                EndTime = new TimeOnly(18, 0),
+                Venue = "3F, Ayala Malls Central Bloc, IT Park (CR8 Cebu)",
+                CardDesign = "psychic",
+                Notes = "Same date conflict test request.",
+                Status = BookingStatus.Pending,
+                CreatedAt = new DateTime(2026, 11, 27, 8, 45, 0, DateTimeKind.Utc)
+            },
+            new BookingRequest
+            {
+                Id = Guid.Parse("11111111-1111-1111-1111-111111111105"),
+                Name = "Kevin Uy",
+                Organization = "Cebu Collectors Night",
+                ContactNumber = "09170000005",
+                EventDate = new DateOnly(2026, 12, 20),
+                StartTime = new TimeOnly(15, 0),
+                EndTime = new TimeOnly(20, 0),
+                Venue = "3F, Ayala Malls Central Bloc, IT Park (CR8 Cebu)",
+                CardDesign = "fire",
+                Notes = "Date is manually blocked for maintenance.",
+                Status = BookingStatus.Pending,
+                CreatedAt = new DateTime(2026, 11, 27, 13, 20, 0, DateTimeKind.Utc)
+            },
+            new BookingRequest
+            {
+                Id = Guid.Parse("11111111-1111-1111-1111-111111111106"),
+                Name = "Clara Santos",
+                Organization = "Private Birthday Celebration",
+                ContactNumber = "09170000006",
+                EventDate = new DateOnly(2026, 12, 14),
+                StartTime = new TimeOnly(18, 0),
+                EndTime = new TimeOnly(21, 30),
+                Venue = "Banilad, Cebu City",
+                CardDesign = "fairy",
+                Status = BookingStatus.Declined,
+                CreatedAt = new DateTime(2026, 11, 21, 16, 10, 0, DateTimeKind.Utc)
+            }
+        ];
+
+        _blockedDates =
+        [
+            new BlockedDate
+            {
+                Id = Guid.Parse("22222222-2222-2222-2222-222222222201"),
+                Date = new DateOnly(2026, 12, 5),
+                Reason = "Approved: CR8 Cebu Holiday Kickoff",
+                Source = BlockSource.ApprovedRequest,
+                BookingRequestId = approvedId1
+            },
+            new BlockedDate
+            {
+                Id = Guid.Parse("22222222-2222-2222-2222-222222222202"),
+                Date = new DateOnly(2026, 12, 12),
+                Reason = "Approved: USC Engineering Week Booth",
+                Source = BlockSource.ApprovedRequest,
+                BookingRequestId = approvedId2
+            },
+            new BlockedDate
+            {
+                Id = Guid.Parse("22222222-2222-2222-2222-222222222203"),
+                Date = new DateOnly(2026, 12, 20),
+                Reason = "Equipment maintenance & card stock restock",
+                Source = BlockSource.Manual
+            },
+            new BlockedDate
+            {
+                Id = Guid.Parse("22222222-2222-2222-2222-222222222204"),
+                Date = new DateOnly(2026, 12, 24),
+                Reason = "Christmas Eve rest day",
+                Source = BlockSource.Manual
+            },
+            new BlockedDate
+            {
+                Id = Guid.Parse("22222222-2222-2222-2222-222222222205"),
+                Date = new DateOnly(2026, 12, 25),
+                Reason = "Christmas Day holiday",
+                Source = BlockSource.Manual
+            }
+        ];
+    }
+
+    public IReadOnlySet<DateOnly> GetUnavailableDates(int year, int month) =>
+        _blockedDates
+            .Where(b => b.Date.Year == year && b.Date.Month == month)
+            .Select(b => b.Date)
+            .ToHashSet();
+
+    public bool IsDateAvailable(DateOnly date)
+    {
+        var earliest = DateOnly.FromDateTime(DateTime.Today).AddDays(BookingRules.MinNoticeDays);
+        return date >= earliest && _blockedDates.All(b => b.Date != date);
+    }
+
+    public IReadOnlyList<BookingRequest> GetAllRequests() =>
+        _requests.OrderByDescending(r => r.CreatedAt).ToList();
+
+    public IReadOnlyList<BlockedDate> GetAllBlockedDates() =>
+        _blockedDates.OrderBy(b => b.Date).ToList();
+
+    public BookingSubmitResult SubmitRequest(BookingRequest request)
+    {
+        if (!IsDateAvailable(request.EventDate))
+        {
+            return BookingSubmitResult.Fail("That date is no longer available. Please choose another open date.");
+        }
+
+        if (!BookingRules.IsWithinOperatingHours(request.StartTime, request.EndTime))
+        {
+            return BookingSubmitResult.Fail("Event times must be within operating hours and end after start time.");
+        }
+
+        request.Status = BookingStatus.Pending;
+        if (request.Id == Guid.Empty) request.Id = Guid.NewGuid();
+        if (request.CreatedAt == default) request.CreatedAt = DateTime.UtcNow;
+
+        _requests.Add(request);
+        return BookingSubmitResult.Ok(request);
+    }
+
+    public ServiceResult ApproveRequest(Guid requestId)
+    {
+        var request = _requests.FirstOrDefault(r => r.Id == requestId);
+        if (request is null) return ServiceResult.Fail("Booking request was not found.");
+        if (request.Status != BookingStatus.Pending) return ServiceResult.Fail("Only pending requests can be approved.");
+
+        if (_blockedDates.Any(b => b.Date == request.EventDate))
+        {
+            return ServiceResult.Fail("This date is already blocked or approved for another booking.");
+        }
+
+        request.Status = BookingStatus.Approved;
+        _blockedDates.Add(new BlockedDate
+        {
+            Id = Guid.NewGuid(),
+            Date = request.EventDate,
+            Reason = $"Approved: {request.Organization}",
+            Source = BlockSource.ApprovedRequest,
+            BookingRequestId = request.Id
+        });
+
+        return ServiceResult.Ok();
+    }
+
+    public ServiceResult DeclineRequest(Guid requestId)
+    {
+        var request = _requests.FirstOrDefault(r => r.Id == requestId);
+        if (request is null) return ServiceResult.Fail("Booking request was not found.");
+        if (request.Status != BookingStatus.Pending) return ServiceResult.Fail("Only pending requests can be declined.");
+
+        request.Status = BookingStatus.Declined;
+        return ServiceResult.Ok();
+    }
+
+    public ServiceResult BlockDate(DateOnly date, string reason)
+    {
+        if (date < DateOnly.FromDateTime(DateTime.Today))
+        {
+            return ServiceResult.Fail("Cannot block a date in the past.");
+        }
+
+        if (string.IsNullOrWhiteSpace(reason))
+        {
+            return ServiceResult.Fail("Please enter a reason for blocking this date.");
+        }
+
+        if (_blockedDates.Any(b => b.Date == date))
+        {
+            return ServiceResult.Fail("This date is already blocked.");
+        }
+
+        _blockedDates.Add(new BlockedDate
+        {
+            Id = Guid.NewGuid(),
+            Date = date,
+            Reason = reason.Trim(),
+            Source = BlockSource.Manual
+        });
+
+        return ServiceResult.Ok();
+    }
+}

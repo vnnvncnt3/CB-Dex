@@ -3,21 +3,16 @@ namespace Cardbooth.Client.Services;
 // TODO: Replace FakeAvailabilityService with the Supabase implementation during database integration.
 public class FakeAvailabilityService : IAvailabilityService
 {
-    private static readonly HashSet<DateOnly> UnavailableDates = new()
-    {
-        new DateOnly(2026, 12, 5),
-        new DateOnly(2026, 12, 12),
-        new DateOnly(2026, 12, 20),
-        new DateOnly(2026, 12, 24),
-        new DateOnly(2026, 12, 25)
-    };
+    private readonly FakeCardboothStore _store;
 
-    public Task<IReadOnlySet<DateOnly>> GetUnavailableDatesAsync(int year, int month)
+    public FakeAvailabilityService(FakeCardboothStore store)
     {
-        IReadOnlySet<DateOnly> result = UnavailableDates
-            .Where(d => d.Year == year && d.Month == month)
-            .ToHashSet();
-
-        return Task.FromResult(result);
+        _store = store;
     }
+
+    public Task<IReadOnlySet<DateOnly>> GetUnavailableDatesAsync(int year, int month) =>
+        Task.FromResult(_store.GetUnavailableDates(year, month));
+
+    public Task<bool> IsDateAvailableAsync(DateOnly date) =>
+        Task.FromResult(_store.IsDateAvailable(date));
 }
