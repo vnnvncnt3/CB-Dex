@@ -1,0 +1,63 @@
+@page "/vendor"
+@rendermode @(new InteractiveWebAssemblyRenderMode(prerender: false))
+
+<PageTitle>Vendor Dashboard — Cardbooth</PageTitle>
+
+@if (!_authorized)
+{
+    <main class="mx-auto max-w-5xl px-4 py-12 text-sm text-neutral-500 sm:px-6">
+        Redirecting to vendor login...
+    </main>
+}
+else
+{
+    <SiteHeader ShowCustomerSections="false" />
+
+    <main class="mx-auto max-w-5xl space-y-8 px-4 py-8 sm:px-6">
+        <section class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+                <p class="text-xs font-bold uppercase tracking-widest text-neutral-500">
+                    Vendor Dashboard · @AuthService.CurrentVendorEmail
+                </p>
+                <h1 class="mt-1 text-3xl">Manage Requests &amp; Availability</h1>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-center text-xs sm:gap-3">
+                <div class="rounded-xl border border-neutral-300 bg-white px-3 py-2">
+                    <p class="font-bold text-neutral-500">Pending</p>
+                    <p class="mt-0.5 text-lg font-extrabold text-neutral-950">@PendingCount</p>
+                </div>
+                <div class="rounded-xl border border-neutral-300 bg-white px-3 py-2">
+                    <p class="font-bold text-neutral-500">Approved</p>
+                    <p class="mt-0.5 text-lg font-extrabold text-holiday-green">@ApprovedCount</p>
+                </div>
+                <div class="rounded-xl border border-neutral-300 bg-white px-3 py-2">
+                    <p class="font-bold text-neutral-500">Blocked</p>
+                    <p class="mt-0.5 text-lg font-extrabold text-neutral-950">@_blockedDates.Count</p>
+                </div>
+            </div>
+        </section>
+
+        @if (!string.IsNullOrWhiteSpace(_actionMessage))
+        {
+            <div role="status" class="rounded-xl border border-holiday-green bg-type-grass-soft px-4 py-3 text-sm font-medium text-holiday-green">
+                @_actionMessage
+            </div>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(_actionError))
+        {
+            <div role="alert" class="rounded-xl border border-holiday-red bg-type-fire-soft px-4 py-3 text-sm font-medium text-holiday-red">
+                @_actionError
+            </div>
+        }
+
+        <RequestTable Requests="_requests"
+                      BlockedDates="_blockedDateSet"
+                      OnApprove="HandleApproveAsync"
+                      OnDecline="HandleDeclineAsync" />
+
+        <BlockDateForm BlockedDates="_blockedDates"
+                       OnDateBlocked="LoadDashboardDataAsync" />
+    </main>
+}
