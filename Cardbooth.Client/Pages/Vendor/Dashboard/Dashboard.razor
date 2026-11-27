@@ -52,10 +52,31 @@ else
             </div>
         }
 
+        <section>
+            <h2 class="mb-3 text-xl">Christmas Mode</h2>
+            <div class="card-frame flex items-center justify-between gap-4 p-5">
+                <div>
+                    <p class="text-sm font-bold text-neutral-950">Holiday Theme</p>
+                    <p class="mt-0.5 text-xs text-neutral-600">
+                        Show the festive red-and-white strip across the top of every page.
+                    </p>
+                </div>
+                <button type="button"
+                        @onclick="ToggleChristmasMode"
+                        class="@ChristmasToggleClass"
+                        role="switch"
+                        aria-checked="@Settings.ChristmasMode.ToString().ToLowerInvariant()"
+                        aria-label="Toggle Christmas mode">
+                    <span class="@ChristmasToggleKnobClass"></span>
+                </button>
+            </div>
+        </section>
+
         <RequestTable Requests="_requests"
                       BlockedDates="_blockedDateSet"
                       OnApprove="HandleApproveAsync"
-                      OnDecline="HandleDeclineAsync" />
+                      OnDecline="HandleDeclineAsync"
+                      OnCancel="HandleCancelAsync" />
 
         <BlockDateForm BlockedDates="_blockedDates"
                        OnDateBlocked="LoadDashboardDataAsync" />

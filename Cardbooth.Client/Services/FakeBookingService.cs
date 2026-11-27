@@ -23,4 +23,7 @@ public class FakeBookingService : IBookingService
 
     public Task<ServiceResult> DeclineAsync(Guid requestId) =>
         Task.FromResult(_store.DeclineRequest(requestId));
+
+    public Task<ServiceResult> CancelApprovedAsync(Guid requestId) =>
+        Task.FromResult(_store.CancelApprovedRequest(requestId));
 }

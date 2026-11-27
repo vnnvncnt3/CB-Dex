@@ -250,4 +250,34 @@ public class FakeCardboothStore
 
         return ServiceResult.Ok();
     }
+
+    public ServiceResult UnblockManual(Guid blockedDateId)
+    {
+        var block = _blockedDates.FirstOrDefault(b => b.Id == blockedDateId);
+        if (block is null) return ServiceResult.Fail("Blocked date entry was not found.");
+        if (block.Source != BlockSource.Manual)
+        {
+            return ServiceResult.Fail("Only manual blocks can be removed. Cancel the approved booking instead.");
+        }
+
+        _blockedDates.Remove(block);
+        return ServiceResult.Ok();
+    }
+
+    public ServiceResult CancelApprovedRequest(Guid requestId)
+    {
+        var request = _requests.FirstOrDefault(r => r.Id == requestId);
+        if (request is null) return ServiceResult.Fail("Booking request was not found.");
+        if (request.Status != BookingStatus.Approved) return ServiceResult.Fail("Only approved requests can be cancelled.");
+
+        request.Status = BookingStatus.Declined;
+        var block = _blockedDates.FirstOrDefault(b =>
+            b.Source == BlockSource.ApprovedRequest && b.BookingRequestId == requestId);
+        if (block is not null)
+        {
+            _blockedDates.Remove(block);
+        }
+
+        return ServiceResult.Ok();
+    }
 }

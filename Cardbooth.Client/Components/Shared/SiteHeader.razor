@@ -1,3 +1,8 @@
+@if (Settings.ChristmasMode)
+{
+    <div class="holiday-strip" aria-hidden="true"></div>
+}
+
 <header class="sticky top-0 z-30 border-b border-neutral-200 bg-white/95 backdrop-blur">
     <div class="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
         <a href="/" class="flex items-baseline gap-2 text-neutral-950 no-underline">
@@ -17,6 +22,14 @@
             else
             {
                 <a href="/" class="text-neutral-700 transition-colors hover:text-neutral-950">Customer Calendar</a>
+                @if (AuthService.IsSignedIn)
+                {
+                    <button type="button"
+                            @onclick="HandleSignOutAsync"
+                            class="rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-neutral-700 transition-colors hover:bg-neutral-100">
+                        Sign Out
+                    </button>
+                }
             }
         </nav>
     </div>

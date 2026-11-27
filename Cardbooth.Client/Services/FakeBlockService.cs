@@ -17,4 +17,7 @@ public class FakeBlockService : IBlockService
 
     public Task<ServiceResult> BlockAsync(DateOnly date, string reason) =>
         Task.FromResult(_store.BlockDate(date, reason));
+
+    public Task<ServiceResult> UnblockManualAsync(Guid blockedDateId) =>
+        Task.FromResult(_store.UnblockManual(blockedDateId));
 }

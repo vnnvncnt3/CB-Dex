@@ -81,6 +81,22 @@ public partial class BlockDateForm
         }
     }
 
+    private async Task UnblockAsync(Guid blockedDateId)
+    {
+        _error = null;
+        _success = null;
+
+        var result = await BlockService.UnblockManualAsync(blockedDateId);
+        if (!result.Succeeded)
+        {
+            _error = result.ErrorMessage ?? "Could not unblock date.";
+            return;
+        }
+
+        _success = "Date unblocked.";
+        await OnDateBlocked.InvokeAsync();
+    }
+
     private static string SourceBadgeClass(BlockSource source) => source switch
     {
         BlockSource.ApprovedRequest => "inline-flex items-center rounded-full border border-type-water bg-type-water-soft px-2.5 py-0.5 text-xs font-bold text-neutral-950",

@@ -8,4 +8,5 @@ public interface IBookingService
     Task<IReadOnlyList<BookingRequest>> GetAllAsync();
     Task<ServiceResult> ApproveAsync(Guid requestId);
     Task<ServiceResult> DeclineAsync(Guid requestId);
+    Task<ServiceResult> CancelApprovedAsync(Guid requestId);
 }
