@@ -1,0 +1,207 @@
+@using System.Globalization
+@using Cardbooth.Client.Models
+
+<div class="space-y-4">
+    @if (_confirmedRequest is { } confirmed)
+    {
+        <div role="status" class="rounded-2xl border-2 border-holiday-green bg-type-grass-soft p-4 text-sm text-neutral-950">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <p class="font-bold text-holiday-green">Booking request submitted (Pending review)</p>
+                <span class="rounded-full border border-holiday-green bg-white px-2.5 py-0.5 text-xs font-bold text-holiday-green">
+                    Pending
+                </span>
+            </div>
+            <p class="mt-2 text-neutral-700">
+                Thank you, <span class="font-semibold">@confirmed.Name</span>! Your request for
+                <span class="font-semibold">@confirmed.Organization</span> on
+                <span class="font-semibold">@confirmed.EventDate.ToString("MMMM d, yyyy", CultureInfo.InvariantCulture)</span>
+                (@confirmed.StartTime.ToString("h:mm tt", CultureInfo.InvariantCulture) – @confirmed.EndTime.ToString("h:mm tt", CultureInfo.InvariantCulture))
+                using the <span class="font-semibold">@CardDesigns.GetDisplayName(confirmed.CardDesign)</span> design is now awaiting vendor approval.
+            </p>
+        </div>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(_submitError))
+    {
+        <div role="alert" class="rounded-2xl border-2 border-holiday-red bg-type-fire-soft p-4 text-sm font-medium text-holiday-red">
+            @_submitError
+        </div>
+    }
+
+    <EditForm EditContext="_editContext" OnValidSubmit="HandleValidSubmitAsync" class="card-frame overflow-hidden">
+        <DataAnnotationsValidator />
+
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 bg-neutral-100 px-5 py-3">
+            <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-neutral-500">Booking Card</span>
+                <h3 class="text-lg">Event &amp; Design Details</h3>
+            </div>
+            <span class="rounded-md bg-neutral-950 px-2.5 py-1 text-xs font-bold text-white">
+                SINGLE-DAY REQUEST
+            </span>
+        </div>
+
+        <div class="space-y-4 p-5">
+            <div>
+                <label for="event-date" class="block text-xs font-bold uppercase tracking-wide text-neutral-700">
+                    Event Date *
+                </label>
+                <input id="event-date"
+                       type="text"
+                       readonly
+                       value="@FormattedSelectedDate"
+                       placeholder="Select an open date on the calendar"
+                       class="@ReadOnlyDateClass" />
+                <ValidationMessage For="@(() => _form.EventDate)" />
+            </div>
+
+            <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                    <label for="customer-name" class="block text-xs font-bold uppercase tracking-wide text-neutral-700">
+                        Name *
+                    </label>
+                    <InputText id="customer-name"
+                               @bind-Value="_form.Name"
+                               placeholder="Juan Dela Cruz"
+                               class="field-input" />
+                    <ValidationMessage For="@(() => _form.Name)" />
+                </div>
+
+                <div>
+                    <label for="contact-number" class="block text-xs font-bold uppercase tracking-wide text-neutral-700">
+                        Contact Number *
+                    </label>
+                    <InputText id="contact-number"
+                               type="tel"
+                               @bind-Value="_form.ContactNumber"
+                               placeholder="0917 123 4567"
+                               class="field-input" />
+                    <ValidationMessage For="@(() => _form.ContactNumber)" />
+                </div>
+            </div>
+
+            <div>
+                <label for="organization" class="block text-xs font-bold uppercase tracking-wide text-neutral-700">
+                    Organization / Event Name *
+                </label>
+                <InputText id="organization"
+                           @bind-Value="_form.Organization"
+                           placeholder="USC CSIT Society Year-End Party"
+                           class="field-input" />
+                <ValidationMessage For="@(() => _form.Organization)" />
+            </div>
+
+            <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                    <label for="start-time" class="block text-xs font-bold uppercase tracking-wide text-neutral-700">
+                        Event Start Time *
+                    </label>
+                    <input id="start-time"
+                           type="time"
+                           min="@OpenTimeValue"
+                           max="@CloseTimeValue"
+                           value="@StartTimeValue"
+                           @onchange="OnStartTimeChanged"
+                           class="@StartTimeInputClass" />
+                    <ValidationMessage For="@(() => _form.StartTime)" />
+                </div>
+
+                <div>
+                    <label for="end-time" class="block text-xs font-bold uppercase tracking-wide text-neutral-700">
+                        Event End Time *
+                    </label>
+                    <input id="end-time"
+                           type="time"
+                           min="@OpenTimeValue"
+                           max="@CloseTimeValue"
+                           value="@EndTimeValue"
+                           @onchange="OnEndTimeChanged"
+                           class="@EndTimeInputClass" />
+                    <ValidationMessage For="@(() => _form.EndTime)" />
+                </div>
+            </div>
+            <p class="-mt-2 text-xs text-neutral-500">
+                Operating hours: @BookingRules.OpenTime.ToString("h:mm tt", CultureInfo.InvariantCulture) – @BookingRules.CloseTime.ToString("h:mm tt", CultureInfo.InvariantCulture)
+            </p>
+
+            <div>
+                <label for="venue" class="block text-xs font-bold uppercase tracking-wide text-neutral-700">
+                    Location / Venue *
+                </label>
+                <InputText id="venue"
+                           @bind-Value="_form.Venue"
+                           placeholder="e.g., 3F, Ayala Malls Central Bloc, IT Park (CR8 Cebu)"
+                           class="field-input" />
+                <div class="mt-2 flex flex-wrap gap-1.5">
+                    @foreach (var venue in BookingRules.SuggestedVenues)
+                    {
+                        <button type="button"
+                                @onclick="() => SelectVenue(venue)"
+                                class="rounded-full border border-neutral-300 bg-neutral-50 px-2.5 py-1 text-xs font-medium text-neutral-700 transition-colors hover:bg-neutral-100">
+                            @venue
+                        </button>
+                    }
+                </div>
+                <ValidationMessage For="@(() => _form.Venue)" />
+            </div>
+
+            <div>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="block text-xs font-bold uppercase tracking-wide text-neutral-700">
+                        Card Design *
+                    </span>
+                    @if (SelectedDesignOption is { } chosen)
+                    {
+                        <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold @chosen.HeaderClass">
+                            Selected: @chosen.Name
+                        </span>
+                    }
+                </div>
+
+                <div class="mt-2 space-y-3">
+                    @foreach (var category in Categories)
+                    {
+                        var options = GetDesignsByCategory(category);
+                        <div>
+                            <p class="mb-1.5 text-xs font-bold text-neutral-600">
+                                @CardDesigns.CategoryLabel(category)
+                            </p>
+                            <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                                @foreach (var design in options)
+                                {
+                                    var isSelected = IsDesignSelected(design.Id);
+                                    <button type="button"
+                                            aria-pressed="@isSelected"
+                                            @onclick="() => SelectCardDesign(design.Id)"
+                                            class="@DesignButtonClass(isSelected)">
+                                        <span class="h-4 w-4 shrink-0 rounded-full border border-black/15 @design.SwatchClass"></span>
+                                        <span class="truncate">@design.Name</span>
+                                    </button>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+                <ValidationMessage For="@(() => _form.CardDesign)" />
+            </div>
+
+            <div>
+                <label for="notes" class="block text-xs font-bold uppercase tracking-wide text-neutral-700">
+                    Notes (Optional)
+                </label>
+                <InputTextArea id="notes"
+                               rows="3"
+                               @bind-Value="_form.Notes"
+                               placeholder="Setup time, power outlet access, or card customization notes..."
+                               class="field-input" />
+                <ValidationMessage For="@(() => _form.Notes)" />
+            </div>
+
+            <button type="submit"
+                    disabled="@_submitting"
+                    class="w-full rounded-xl bg-neutral-950 px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-neutral-800 disabled:cursor-not-allowed disabled:bg-neutral-300">
+                @(_submitting ? "Submitting Request..." : "Submit Booking Request")
+            </button>
+        </div>
+    </EditForm>
+</div>

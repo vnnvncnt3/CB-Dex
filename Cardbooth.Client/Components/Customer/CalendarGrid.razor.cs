@@ -36,6 +36,12 @@ public partial class CalendarGrid
         await LoadMonthAsync();
     }
 
+    public async Task RefreshAsync()
+    {
+        await LoadMonthAsync();
+        StateHasChanged();
+    }
+
     private async Task LoadMonthAsync()
     {
         _loading = true;
