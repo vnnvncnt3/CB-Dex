@@ -1,5 +1,6 @@
 using System.Globalization;
 using Cardbooth.Client.Models;
+using Cardbooth.Client.Services;
 using Microsoft.AspNetCore.Components;
 
 namespace Cardbooth.Client.Components.Vendor;
@@ -13,6 +14,8 @@ public partial class RequestTable
     private BookingStatus? _statusFilter;
     private int _currentPage = 1;
     private Guid? _lastFocusedRequestId;
+
+    [Inject] private ICardCatalogService CardCatalog { get; set; } = default!;
 
     [Parameter] public IReadOnlyList<BookingRequest> Requests { get; set; } = [];
     [Parameter] public IReadOnlySet<DateOnly> BlockedDates { get; set; } = new HashSet<DateOnly>();
@@ -130,6 +133,9 @@ public partial class RequestTable
     private static string FormatTimeRange(TimeOnly start, TimeOnly end) =>
         $"{start.ToString("h:mm tt", CultureInfo.InvariantCulture)} – {end.ToString("h:mm tt", CultureInfo.InvariantCulture)}";
 
-    private static string DesignSwatchClass(string cardDesignId) =>
-        CardDesigns.FindById(cardDesignId)?.SwatchClass ?? "bg-neutral-400";
+    private string DesignSwatchClass(string cardDesignId) =>
+        CardCatalog.FindByIdSync(cardDesignId)?.SwatchClass ?? "bg-neutral-400";
+
+    private string DesignName(string cardDesignId) =>
+        CardCatalog.GetDisplayNameSync(cardDesignId);
 }

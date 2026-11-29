@@ -69,6 +69,13 @@ else
             </button>
 
             <button type="button"
+                    @onclick="() => SetTab(DashboardTab.Catalog)"
+                    class="@TabButtonClass(DashboardTab.Catalog)">
+                <span>Card Catalog</span>
+                <span class="@TabCountClass(DashboardTab.Catalog)">@_activeCatalogCount</span>
+            </button>
+
+            <button type="button"
                     @onclick="() => SetTab(DashboardTab.Settings)"
                     class="@TabButtonClass(DashboardTab.Settings)">
                 <span>Settings</span>
@@ -90,6 +97,10 @@ else
             <BlockDateForm BlockedDates="_blockedDates"
                            FocusedDate="_focusedDate"
                            OnDateBlocked="LoadDashboardDataAsync" />
+        }
+        else if (_activeTab == DashboardTab.Catalog)
+        {
+            <CardCatalogManager OnCatalogUpdated="LoadDashboardDataAsync" />
         }
         else
         {

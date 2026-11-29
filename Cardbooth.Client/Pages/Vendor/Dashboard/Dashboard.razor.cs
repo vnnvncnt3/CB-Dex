@@ -10,6 +10,7 @@ public partial class Dashboard : IDisposable
     {
         Requests,
         BlockedDates,
+        Catalog,
         Settings
     }
 
@@ -20,12 +21,14 @@ public partial class Dashboard : IDisposable
     private IReadOnlyList<BookingRequest> _requests = [];
     private IReadOnlyList<BlockedDate> _blockedDates = [];
     private IReadOnlySet<DateOnly> _blockedDateSet = new HashSet<DateOnly>();
+    private int _activeCatalogCount;
     private string? _actionMessage;
     private string? _actionError;
 
     [Inject] private IAuthService AuthService { get; set; } = default!;
     [Inject] private IBookingService BookingService { get; set; } = default!;
     [Inject] private IBlockService BlockService { get; set; } = default!;
+    [Inject] private ICardCatalogService CardCatalog { get; set; } = default!;
     [Inject] private IVendorNotificationService NotificationService { get; set; } = default!;
     [Inject] private NavigationManager Navigation { get; set; } = default!;
     [Inject] private SiteSettings Settings { get; set; } = default!;
@@ -116,6 +119,7 @@ public partial class Dashboard : IDisposable
         _requests = await BookingService.GetAllAsync();
         _blockedDates = await BlockService.GetAllAsync();
         _blockedDateSet = _blockedDates.Select(b => b.Date).ToHashSet();
+        _activeCatalogCount = (await CardCatalog.GetAllAsync(includeInactive: false)).Count;
     }
 
     private void ToggleChristmasMode()
