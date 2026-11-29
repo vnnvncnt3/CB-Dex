@@ -40,4 +40,24 @@
             resetCard(card);
         }
     });
+
+    window.cbdexCopyText = async (text) => {
+        try {
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(text);
+                return true;
+            }
+            const input = document.createElement("textarea");
+            input.value = text;
+            input.style.position = "fixed";
+            input.style.opacity = "0";
+            document.body.appendChild(input);
+            input.select();
+            const ok = document.execCommand("copy");
+            document.body.removeChild(input);
+            return ok;
+        } catch {
+            return false;
+        }
+    };
 })();

@@ -1,0 +1,17 @@
+<svg viewBox="0 0 @TotalModules @TotalModules"
+     class="@CssClass"
+     role="img"
+     aria-label="@AriaLabel"
+     shape-rendering="crispEdges">
+    <rect width="@TotalModules" height="@TotalModules" fill="#ffffff" />
+    @for (var r = 0; r < MatrixSize; r++)
+    {
+        for (var c = 0; c < MatrixSize; c++)
+        {
+            if (Matrix[r, c])
+            {
+                <rect x="@(c + QuietZone)" y="@(r + QuietZone)" width="1" height="1" fill="#0a0a0a" />
+            }
+        }
+    }
+</svg>

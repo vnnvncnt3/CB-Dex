@@ -5,9 +5,11 @@ namespace Cardbooth.Client.Components.Shared;
 public partial class TypeIcon
 {
     [Parameter, EditorRequired] public string DesignId { get; set; } = string.Empty;
+    [Parameter] public string? IconKey { get; set; }
     [Parameter] public string Size { get; set; } = "md";
 
-    private string NormalizedId => DesignId.Trim().ToLowerInvariant();
+    private string NormalizedId =>
+        (string.IsNullOrWhiteSpace(IconKey) ? DesignId : IconKey).Trim().ToLowerInvariant();
 
     private bool IsEmoji => NormalizedId is "holiday-red" or "holiday-green" or "holiday-gold" or "holiday-ice";
 
