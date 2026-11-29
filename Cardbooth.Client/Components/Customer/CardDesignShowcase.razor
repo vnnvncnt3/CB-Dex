@@ -1,0 +1,66 @@
+<div class="card-frame overflow-hidden p-4">
+    <div class="mb-3 space-y-1">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-base">Card Template Preview</h3>
+            <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold @ActiveDesign.HeaderClass">
+                <span class="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full @ActiveDesign.IconBadgeClass">
+                    <TypeIcon DesignId="@ActiveDesign.Id" Size="xs" />
+                </span>
+                <span class="max-w-[120px] truncate">@ActiveDesign.Name</span>
+            </span>
+        </div>
+        <p class="text-xs text-neutral-500">Hover to tilt or tap a side card to switch.</p>
+    </div>
+
+    <div class="flex items-center justify-center overflow-hidden rounded-xl border border-neutral-200 bg-neutral-50 px-2 py-5">
+        <!-- Left Fanned Card (Click to select previous) -->
+        <button type="button"
+                aria-label="Select previous card design: @PreviousDesign.Name"
+                @onclick="SelectPreviousAsync"
+                class="z-0 -mr-4 w-16 shrink-0 -rotate-12 scale-90 cursor-pointer rounded-xl opacity-65 transition-all hover:-translate-x-1 hover:scale-95 hover:opacity-95 sm:-mr-3 sm:w-20">
+            <div class="rounded-xl p-1 shadow-md @PreviousDesign.FrameClass">
+                <div class="card-energy-texture overflow-hidden rounded-lg border border-black/15 @PreviousDesign.SoftSurfaceClass">
+                    <div class="flex items-center justify-between gap-1 px-1.5 py-1 text-[8px] font-extrabold @PreviousDesign.HeaderClass">
+                        <span class="truncate">@PreviousDesign.Name</span>
+                        <span class="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full @PreviousDesign.IconBadgeClass">
+                            <TypeIcon DesignId="@PreviousDesign.Id" Size="xs" />
+                        </span>
+                    </div>
+                    <div class="p-1">
+                        <div class="card-art-pattern h-16 rounded border border-neutral-400/70 bg-white/80"></div>
+                    </div>
+                </div>
+            </div>
+        </button>
+
+        <!-- Active Center Card (Interactive 3D Tilt + Live Event Info) -->
+        <div class="z-10 w-[210px] shrink-0 sm:w-[245px]">
+            <CardTemplatePreview Design="ActiveDesign"
+                                 EventTitle="@EventTitle"
+                                 EventDate="EventDate"
+                                 StartTime="StartTime"
+                                 EndTime="EndTime"
+                                 Venue="@Venue" />
+        </div>
+
+        <!-- Right Fanned Card (Click to select next) -->
+        <button type="button"
+                aria-label="Select next card design: @NextDesign.Name"
+                @onclick="SelectNextAsync"
+                class="z-0 -ml-4 w-16 shrink-0 rotate-12 scale-90 cursor-pointer rounded-xl opacity-65 transition-all hover:translate-x-1 hover:scale-95 hover:opacity-95 sm:-ml-3 sm:w-20">
+            <div class="rounded-xl p-1 shadow-md @NextDesign.FrameClass">
+                <div class="card-energy-texture overflow-hidden rounded-lg border border-black/15 @NextDesign.SoftSurfaceClass">
+                    <div class="flex items-center justify-between gap-1 px-1.5 py-1 text-[8px] font-extrabold @NextDesign.HeaderClass">
+                        <span class="truncate">@NextDesign.Name</span>
+                        <span class="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full @NextDesign.IconBadgeClass">
+                            <TypeIcon DesignId="@NextDesign.Id" Size="xs" />
+                        </span>
+                    </div>
+                    <div class="p-1">
+                        <div class="card-art-pattern h-16 rounded border border-neutral-400/70 bg-white/80"></div>
+                    </div>
+                </div>
+            </div>
+        </button>
+    </div>
+</div>

@@ -21,6 +21,7 @@ public partial class BookingForm
     private string? _submitError;
     private bool _submitting;
     private DateOnly? _lastSyncedDate;
+    private int _previewRotateY;
 
     [Inject] private IAvailabilityService Availability { get; set; } = default!;
     [Inject] private IBookingService BookingService { get; set; } = default!;
@@ -47,7 +48,27 @@ public partial class BookingForm
             ? time.ToString("HH:mm", CultureInfo.InvariantCulture)
             : string.Empty;
 
-    private CardDesignOption? SelectedDesignOption => CardDesigns.FindById(_form.CardDesign);
+    private CardDesignOption ActiveDesign =>
+        CardDesigns.FindById(_form.CardDesign) ?? CardDesigns.All[0];
+
+    private int ActiveDesignIndex
+    {
+        get
+        {
+            for (var i = 0; i < CardDesigns.All.Count; i++)
+            {
+                if (string.Equals(CardDesigns.All[i].Id, ActiveDesign.Id, StringComparison.OrdinalIgnoreCase))
+                    return i;
+            }
+            return 0;
+        }
+    }
+
+    private CardDesignOption PreviousDesign =>
+        CardDesigns.All[(ActiveDesignIndex - 1 + CardDesigns.All.Count) % CardDesigns.All.Count];
+
+    private CardDesignOption NextDesign =>
+        CardDesigns.All[(ActiveDesignIndex + 1) % CardDesigns.All.Count];
 
     private string ReadOnlyDateClass => HasValidationError(nameof(BookingRequestFormModel.EventDate))
         ? "mt-1 w-full rounded-lg border border-holiday-red bg-neutral-100 px-3 py-2 text-sm font-semibold text-neutral-950 placeholder:font-normal placeholder:text-neutral-500"
@@ -99,8 +120,8 @@ public partial class BookingForm
 
     // Complete Tailwind class strings so Tailwind 3.4.17 generates both states.
     private static string DesignButtonClass(bool isSelected) => isSelected
-        ? "flex items-center gap-2 rounded-lg border border-neutral-950 bg-accent/25 px-3 py-2 text-left text-xs font-bold text-neutral-950 ring-2 ring-neutral-950"
-        : "flex items-center gap-2 rounded-lg border border-neutral-300 bg-white px-3 py-2 text-left text-xs font-semibold text-neutral-800 transition-colors hover:bg-neutral-50";
+        ? "flex flex-col items-start rounded-xl border-2 border-neutral-950 bg-accent/20 p-2 text-left shadow-sm ring-2 ring-accent transition-colors"
+        : "flex flex-col items-start rounded-xl border border-neutral-300 bg-white p-2 text-left transition-colors hover:border-neutral-400 hover:bg-neutral-50";
 
     private void SelectVenue(string venue)
     {
@@ -113,6 +134,16 @@ public partial class BookingForm
         _form.CardDesign = designId;
         _editContext.NotifyFieldChanged(FieldIdentifier.Create(() => _form.CardDesign));
     }
+
+    private void SelectPreviousDesign() => SelectCardDesign(PreviousDesign.Id);
+
+    private void SelectNextDesign() => SelectCardDesign(NextDesign.Id);
+
+    private void RotateLeft() => _previewRotateY = Math.Clamp(_previewRotateY - 15, -45, 45);
+
+    private void RotateRight() => _previewRotateY = Math.Clamp(_previewRotateY + 15, -45, 45);
+
+    private void ResetRotation() => _previewRotateY = 0;
 
     private void OnStartTimeChanged(ChangeEventArgs args)
     {

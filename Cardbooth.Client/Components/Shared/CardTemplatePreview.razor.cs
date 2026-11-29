@@ -20,11 +20,13 @@ public partial class CardTemplatePreview
 
     private string TiltStyle => $"--base-ry: {BaseRotateY}deg;";
 
+    private string TypeBadgeClass => Design.IconBadgeClass;
+
     private string StageBadge => Design.Category switch
     {
         CardDesignCategory.HolidaySpecial => "HOLIDAY",
         CardDesignCategory.PokemonType => "BASIC",
-        _ => "STANDARD"
+        _ => "CARDBOOTH"
     };
 
     private string CardTitle =>
