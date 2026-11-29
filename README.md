@@ -1,6 +1,6 @@
-﻿# Cardbooth Web Reservation System
+﻿# CB-Dex Web Reservation System
 
-A mobile-friendly reservation site for a Pokémon-themed photobooth ("cardbooth" — *be your own card*).
+A mobile-friendly reservation site for a Pokémon-themed photobooth — *"Gotta Snap 'Em All!"*.
 Built with Blazor WebAssembly (`.NET 8`), Tailwind CSS `3.4.17`, and interface-based services ready for Supabase integration.
 
 ## Solution Layout (Why Two Projects?)
@@ -41,7 +41,7 @@ Open the local URL printed in the terminal.
 - `BookingForm` with DataAnnotations validation: required fields, Philippine mobile number format (`09XXXXXXXXX` or `+639XXXXXXXXX`), operating hours bounds, and submit-time availability re-check.
 - Cebu quick-fill venue suggestions (`3F, Ayala Malls Central Bloc, IT Park (CR8 Cebu)`, `USC AS Building`, `USC Talamban Campus`).
 - Visual CSS-only card template picker and live `CardTemplatePreview` grouped into **Standard Themes**, **Holiday Special (Christmas)**, and **Pokémon Type Themes**.
-- Seasonal Christmas strip and announcement banner controlled by `SiteSettings.ChristmasMode`.
+- Seasonal Christmas announcement banner controlled by `SiteSettings.ChristmasMode`.
 
 ### Vendor (`/vendor/login`, `/vendor`)
 - Placeholder login screen (`/vendor/login`) and route-guarded dashboard (`/vendor`) with sign-out.

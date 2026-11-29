@@ -4,8 +4,8 @@ namespace Cardbooth.Client.Services;
 // This in-memory placeholder is only for building and previewing Vendor screens in Tier 1; it provides no real security.
 public class FakeAuthService : IAuthService
 {
-    public const string DemoEmail = "vendor@cardbooth.local";
-    public const string DemoPassword = "cardbooth-demo";
+    public const string DemoEmail = "vendor@cbdex.local";
+    public const string DemoPassword = "cbdex-demo";
 
     private readonly FakeCardboothStore _store;
 

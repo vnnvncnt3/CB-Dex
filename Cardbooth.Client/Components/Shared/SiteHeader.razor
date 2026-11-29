@@ -1,23 +1,21 @@
-@if (Settings.ChristmasMode)
-{
-    <div class="holiday-strip" aria-hidden="true"></div>
-}
-
 <header class="sticky top-0 z-30 border-b border-neutral-200 bg-white/95 backdrop-blur">
     <div class="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
         <a href="/" class="flex items-baseline gap-2 text-neutral-950 no-underline">
-            <span class="text-xl font-extrabold tracking-tight">cardbooth</span>
-            <span class="hidden text-xs font-medium text-neutral-500 sm:inline">be your own card</span>
+            <span class="text-xl font-extrabold tracking-tight">CB-Dex</span>
+            <span class="hidden text-xs font-medium text-neutral-500 sm:inline">Gotta Snap 'Em All!</span>
         </a>
 
-        <nav aria-label="Primary" class="flex items-center gap-3 text-sm font-semibold sm:gap-5">
+        <nav aria-label="Primary" class="flex items-center gap-2.5 text-sm font-semibold sm:gap-3">
+            @if (AuthService.IsSignedIn)
+            {
+                <NotificationBell />
+            }
+
             @if (ShowCustomerSections)
             {
-                <a href="#calendar" class="text-neutral-700 transition-colors hover:text-neutral-950">Calendar</a>
-                <a href="#book" class="rounded-lg bg-neutral-950 px-3 py-1.5 text-white transition-colors hover:bg-neutral-800">
-                    Book Now
+                <a href="@VendorHref" class="rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-neutral-700 transition-colors hover:bg-neutral-100 hover:text-neutral-950">
+                    Vendor
                 </a>
-                <a href="@VendorHref" class="text-neutral-500 transition-colors hover:text-neutral-950">Vendor</a>
             }
             else
             {
