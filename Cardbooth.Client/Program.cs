@@ -6,6 +6,7 @@ var builder = WebAssemblyHostBuilder.CreateDefault(args);
 
 // TODO: Swap Fake* registrations for real Supabase services during database integration.
 builder.Services.AddSingleton<SiteSettings>();
+builder.Services.AddSingleton<IVendorNotificationService, FakeVendorNotificationService>();
 builder.Services.AddSingleton<FakeCardboothStore>();
 builder.Services.AddScoped<IAvailabilityService, FakeAvailabilityService>();
 builder.Services.AddScoped<IBookingService, FakeBookingService>();

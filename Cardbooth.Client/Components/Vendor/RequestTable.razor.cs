@@ -6,13 +6,17 @@ namespace Cardbooth.Client.Components.Vendor;
 
 public partial class RequestTable
 {
+    private const int PageSize = 10;
     private static readonly BookingStatus?[] FilterOptions = [null, BookingStatus.Pending, BookingStatus.Approved, BookingStatus.Declined];
 
     private Guid? _processingId;
     private BookingStatus? _statusFilter;
+    private int _currentPage = 1;
+    private Guid? _lastFocusedRequestId;
 
     [Parameter] public IReadOnlyList<BookingRequest> Requests { get; set; } = [];
     [Parameter] public IReadOnlySet<DateOnly> BlockedDates { get; set; } = new HashSet<DateOnly>();
+    [Parameter] public Guid? FocusedRequestId { get; set; }
     [Parameter] public EventCallback<Guid> OnApprove { get; set; }
     [Parameter] public EventCallback<Guid> OnDecline { get; set; }
     [Parameter] public EventCallback<Guid> OnCancel { get; set; }
@@ -22,9 +26,66 @@ public partial class RequestTable
             ? Requests
             : Requests.Where(r => r.Status == _statusFilter).ToList();
 
+    private int TotalPages => Math.Max(1, (int)Math.Ceiling(FilteredRequests.Count / (double)PageSize));
+
+    private IReadOnlyList<BookingRequest> PagedRequests =>
+        FilteredRequests
+            .Skip((Math.Clamp(_currentPage, 1, TotalPages) - 1) * PageSize)
+            .Take(PageSize)
+            .ToList();
+
+    protected override void OnParametersSet()
+    {
+        if (FocusedRequestId != _lastFocusedRequestId)
+        {
+            _lastFocusedRequestId = FocusedRequestId;
+            if (FocusedRequestId is { } targetId)
+            {
+                _statusFilter = null;
+                var index = -1;
+                for (var i = 0; i < FilteredRequests.Count; i++)
+                {
+                    if (FilteredRequests[i].Id == targetId)
+                    {
+                        index = i;
+                        break;
+                    }
+                }
+                _currentPage = index >= 0 ? (index / PageSize) + 1 : 1;
+            }
+        }
+
+        if (_currentPage > TotalPages)
+        {
+            _currentPage = TotalPages;
+        }
+    }
+
+    private static string TableRowClass(bool isFocused) => isFocused
+        ? "bg-type-lightning-soft/55 ring-2 ring-inset ring-accent"
+        : string.Empty;
+
+    private static string MobileCardClass(bool isFocused) => isFocused
+        ? "space-y-3 bg-type-lightning-soft/55 p-4 text-sm ring-2 ring-inset ring-accent"
+        : "space-y-3 bg-white p-4 text-sm";
+
     private bool IsDateBlocked(DateOnly date) => BlockedDates.Contains(date);
 
-    private void SetFilter(BookingStatus? status) => _statusFilter = status;
+    private void SetFilter(BookingStatus? status)
+    {
+        _statusFilter = status;
+        _currentPage = 1;
+    }
+
+    private void PreviousPage()
+    {
+        if (_currentPage > 1) _currentPage--;
+    }
+
+    private void NextPage()
+    {
+        if (_currentPage < TotalPages) _currentPage++;
+    }
 
     // Full Tailwind class strings for each filter button state.
     private string FilterButtonClass(BookingStatus? option) => option == _statusFilter

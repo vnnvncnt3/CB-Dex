@@ -7,12 +7,14 @@ public class FakeCardboothStore
 {
     private readonly List<BookingRequest> _requests;
     private readonly List<BlockedDate> _blockedDates;
+    private readonly IVendorNotificationService _notifications;
 
     public bool IsVendorSignedIn { get; set; }
     public string? SignedInVendorEmail { get; set; }
 
-    public FakeCardboothStore()
+    public FakeCardboothStore(IVendorNotificationService notifications)
     {
+        _notifications = notifications;
         var approvedId1 = Guid.Parse("11111111-1111-1111-1111-111111111101");
         var approvedId2 = Guid.Parse("11111111-1111-1111-1111-111111111102");
 
@@ -186,6 +188,12 @@ public class FakeCardboothStore
         if (request.CreatedAt == default) request.CreatedAt = DateTime.UtcNow;
 
         _requests.Add(request);
+        _notifications.Publish(
+            NotificationKind.NewRequest,
+            $"New Request: {request.Organization}",
+            $"{request.Name} requested {request.EventDate:MMM d, yyyy} at {request.Venue}.",
+            request.Id,
+            request.EventDate);
         return BookingSubmitResult.Ok(request);
     }
 
@@ -210,6 +218,12 @@ public class FakeCardboothStore
             BookingRequestId = request.Id
         });
 
+        _notifications.Publish(
+            NotificationKind.RequestApproved,
+            $"Approved: {request.Organization}",
+            $"{request.EventDate:MMM d, yyyy} is now blocked on the customer calendar.",
+            request.Id,
+            request.EventDate);
         return ServiceResult.Ok();
     }
 
@@ -220,6 +234,12 @@ public class FakeCardboothStore
         if (request.Status != BookingStatus.Pending) return ServiceResult.Fail("Only pending requests can be declined.");
 
         request.Status = BookingStatus.Declined;
+        _notifications.Publish(
+            NotificationKind.RequestDeclined,
+            $"Declined: {request.Organization}",
+            $"{request.EventDate:MMM d, yyyy} remains open on the calendar.",
+            request.Id,
+            request.EventDate);
         return ServiceResult.Ok();
     }
 
@@ -248,6 +268,11 @@ public class FakeCardboothStore
             Source = BlockSource.Manual
         });
 
+        _notifications.Publish(
+            NotificationKind.DateBlocked,
+            $"Date Blocked: {date:MMM d, yyyy}",
+            reason.Trim(),
+            eventDate: date);
         return ServiceResult.Ok();
     }
 
@@ -261,6 +286,11 @@ public class FakeCardboothStore
         }
 
         _blockedDates.Remove(block);
+        _notifications.Publish(
+            NotificationKind.DateUnblocked,
+            $"Date Unblocked: {block.Date:MMM d, yyyy}",
+            $"Removed manual block ({block.Reason}).",
+            eventDate: block.Date);
         return ServiceResult.Ok();
     }
 
@@ -278,6 +308,12 @@ public class FakeCardboothStore
             _blockedDates.Remove(block);
         }
 
+        _notifications.Publish(
+            NotificationKind.BookingCancelled,
+            $"Cancelled: {request.Organization}",
+            $"{request.EventDate:MMM d, yyyy} has been released back to open.",
+            request.Id,
+            request.EventDate);
         return ServiceResult.Ok();
     }
 }

@@ -1,7 +1,7 @@
 @page "/vendor"
 @rendermode @(new InteractiveWebAssemblyRenderMode(prerender: false))
 
-<PageTitle>Vendor Dashboard — Cardbooth</PageTitle>
+<PageTitle>Vendor Dashboard — CB-Dex</PageTitle>
 
 @if (!_authorized)
 {
@@ -13,7 +13,7 @@ else
 {
     <SiteHeader ShowCustomerSections="false" />
 
-    <main class="mx-auto max-w-5xl space-y-8 px-4 py-8 sm:px-6">
+    <main class="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6">
         <section class="flex flex-wrap items-end justify-between gap-4">
             <div>
                 <p class="text-xs font-bold uppercase tracking-widest text-neutral-500">
@@ -52,33 +52,65 @@ else
             </div>
         }
 
-        <section>
-            <h2 class="mb-3 text-xl">Christmas Mode</h2>
-            <div class="card-frame flex items-center justify-between gap-4 p-5">
-                <div>
-                    <p class="text-sm font-bold text-neutral-950">Holiday Theme</p>
-                    <p class="mt-0.5 text-xs text-neutral-600">
-                        Show the festive red-and-white strip and seasonal banner across the site.
-                    </p>
+        <!-- Tab Navigation so Booking Requests, Blocked Dates (can scale to hundreds), and Settings stay clean & separate -->
+        <nav aria-label="Vendor sections" class="flex flex-wrap gap-2 border-b border-neutral-200 pb-3">
+            <button type="button"
+                    @onclick="() => SetTab(DashboardTab.Requests)"
+                    class="@TabButtonClass(DashboardTab.Requests)">
+                <span>Booking Requests</span>
+                <span class="@TabCountClass(DashboardTab.Requests)">@_requests.Count</span>
+            </button>
+
+            <button type="button"
+                    @onclick="() => SetTab(DashboardTab.BlockedDates)"
+                    class="@TabButtonClass(DashboardTab.BlockedDates)">
+                <span>Blocked Dates</span>
+                <span class="@TabCountClass(DashboardTab.BlockedDates)">@_blockedDates.Count</span>
+            </button>
+
+            <button type="button"
+                    @onclick="() => SetTab(DashboardTab.Settings)"
+                    class="@TabButtonClass(DashboardTab.Settings)">
+                <span>Settings</span>
+                <span class="@TabCountClass(DashboardTab.Settings)">@(Settings.ChristmasMode ? "Holiday ON" : "Holiday OFF")</span>
+            </button>
+        </nav>
+
+        @if (_activeTab == DashboardTab.Requests)
+        {
+            <RequestTable Requests="_requests"
+                          BlockedDates="_blockedDateSet"
+                          FocusedRequestId="_focusedRequestId"
+                          OnApprove="HandleApproveAsync"
+                          OnDecline="HandleDeclineAsync"
+                          OnCancel="HandleCancelAsync" />
+        }
+        else if (_activeTab == DashboardTab.BlockedDates)
+        {
+            <BlockDateForm BlockedDates="_blockedDates"
+                           FocusedDate="_focusedDate"
+                           OnDateBlocked="LoadDashboardDataAsync" />
+        }
+        else
+        {
+            <section>
+                <div class="card-frame flex items-center justify-between gap-4 p-5">
+                    <div>
+                        <h2 class="text-base font-bold text-neutral-950">Christmas Mode (Holiday Promo Deck)</h2>
+                        <p class="mt-0.5 text-xs text-neutral-600">
+                            Show the seasonal 3-card Christmas showcase on the customer reservation page.
+                        </p>
+                    </div>
+                    <button type="button"
+                            @onclick="ToggleChristmasMode"
+                            class="@ChristmasToggleClass"
+                            role="switch"
+                            aria-checked="@Settings.ChristmasMode.ToString().ToLowerInvariant()"
+                            aria-label="Toggle Christmas mode">
+                        <span class="@ChristmasToggleKnobClass"></span>
+                    </button>
                 </div>
-                <button type="button"
-                        @onclick="ToggleChristmasMode"
-                        class="@ChristmasToggleClass"
-                        role="switch"
-                        aria-checked="@Settings.ChristmasMode.ToString().ToLowerInvariant()"
-                        aria-label="Toggle Christmas mode">
-                    <span class="@ChristmasToggleKnobClass"></span>
-                </button>
-            </div>
-        </section>
-
-        <RequestTable Requests="_requests"
-                      BlockedDates="_blockedDateSet"
-                      OnApprove="HandleApproveAsync"
-                      OnDecline="HandleDeclineAsync"
-                      OnCancel="HandleCancelAsync" />
-
-        <BlockDateForm BlockedDates="_blockedDates"
-                       OnDateBlocked="LoadDashboardDataAsync" />
+            </section>
+        }
     </main>
 }
