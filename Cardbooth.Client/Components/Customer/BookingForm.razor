@@ -86,6 +86,7 @@
                 </label>
                 <InputText id="organization"
                            @bind-Value="_form.Organization"
+                           @bind-Value:after="NotifyDetailsChangedAsync"
                            placeholder="USC CSIT Society Year-End Party"
                            class="field-input" />
                 <ValidationMessage For="@(() => _form.Organization)" />
@@ -101,7 +102,7 @@
                            min="@OpenTimeValue"
                            max="@CloseTimeValue"
                            value="@StartTimeValue"
-                           @onchange="OnStartTimeChanged"
+                           @onchange="OnStartTimeChangedAsync"
                            class="@StartTimeInputClass" />
                     <ValidationMessage For="@(() => _form.StartTime)" />
                 </div>
@@ -115,7 +116,7 @@
                            min="@OpenTimeValue"
                            max="@CloseTimeValue"
                            value="@EndTimeValue"
-                           @onchange="OnEndTimeChanged"
+                           @onchange="OnEndTimeChangedAsync"
                            class="@EndTimeInputClass" />
                     <ValidationMessage For="@(() => _form.EndTime)" />
                 </div>
@@ -130,13 +131,14 @@
                 </label>
                 <InputText id="venue"
                            @bind-Value="_form.Venue"
+                           @bind-Value:after="NotifyDetailsChangedAsync"
                            placeholder="e.g., 3F, Ayala Malls Central Bloc, IT Park (CR8 Cebu)"
                            class="field-input" />
                 <div class="mt-2 flex flex-wrap gap-1.5">
                     @foreach (var venue in BookingRules.SuggestedVenues)
                     {
                         <button type="button"
-                                @onclick="() => SelectVenue(venue)"
+                                @onclick="() => SelectVenueAsync(venue)"
                                 class="rounded-full border border-neutral-300 bg-neutral-50 px-2.5 py-1 text-xs font-medium text-neutral-700 transition-colors hover:bg-neutral-100">
                             @venue
                         </button>
@@ -145,99 +147,25 @@
                 <ValidationMessage For="@(() => _form.Venue)" />
             </div>
 
-            <!-- Visual Card Design Picker + Interactive 3D Card Showcase -->
+            <!-- Categorized Visual Card Thumbnails -->
             <div class="space-y-4 rounded-xl border border-neutral-200 bg-neutral-50/70 p-4">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div>
+                <div class="space-y-1">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
                         <span class="block text-xs font-bold uppercase tracking-wide text-neutral-700">
-                            Card Design Template *
+                            Card Design Template
                         </span>
-                        <p class="text-xs text-neutral-500">
-                            Hover over a card for 3D tilt, or use the rotate and browse controls below.
-                        </p>
+                        <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold @ActiveDesign.HeaderClass">
+                            <span class="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full @ActiveDesign.IconBadgeClass">
+                                <TypeIcon DesignId="@ActiveDesign.Id" Size="xs" />
+                            </span>
+                            <span class="max-w-[120px] truncate">Selected: @ActiveDesign.Name</span>
+                        </span>
                     </div>
-                    <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold @ActiveDesign.HeaderClass">
-                        Selected: @ActiveDesign.Name
-                    </span>
+                    <p class="text-xs text-neutral-500">
+                        Hover any template to preview its 3D sheen and click to select.
+                    </p>
                 </div>
 
-                <!-- 3D Fanned Card Showcase Stage (Prev / Active / Next) -->
-                <div class="overflow-hidden rounded-xl border border-neutral-200 bg-white/90 px-3 py-5">
-                    <div class="flex items-center justify-center gap-3">
-                        <button type="button"
-                                aria-label="Previous card design: @PreviousDesign.Name"
-                                @onclick="SelectPreviousDesign"
-                                class="hidden w-36 shrink-0 -rotate-6 scale-90 cursor-pointer rounded-2xl opacity-65 transition-all hover:scale-95 hover:opacity-95 sm:block">
-                            <div class="rounded-2xl p-1.5 shadow-md @PreviousDesign.FrameClass">
-                                <div class="card-energy-texture overflow-hidden rounded-xl border border-black/15 @PreviousDesign.SoftSurfaceClass">
-                                    <div class="px-2 py-1 text-left text-[10px] font-extrabold @PreviousDesign.HeaderClass">
-                                        @PreviousDesign.Name
-                                    </div>
-                                    <div class="p-1.5">
-                                        <div class="card-art-pattern h-16 rounded border border-neutral-400/70 bg-white/80"></div>
-                                    </div>
-                                </div>
-                            </div>
-                        </button>
-
-                        <div class="shrink-0">
-                            <CardTemplatePreview Design="ActiveDesign"
-                                                 EventTitle="@_form.Organization"
-                                                 EventDate="_form.EventDate"
-                                                 StartTime="_form.StartTime"
-                                                 EndTime="_form.EndTime"
-                                                 Venue="@_form.Venue"
-                                                 BaseRotateY="_previewRotateY" />
-                        </div>
-
-                        <button type="button"
-                                aria-label="Next card design: @NextDesign.Name"
-                                @onclick="SelectNextDesign"
-                                class="hidden w-36 shrink-0 rotate-6 scale-90 cursor-pointer rounded-2xl opacity-65 transition-all hover:scale-95 hover:opacity-95 sm:block">
-                            <div class="rounded-2xl p-1.5 shadow-md @NextDesign.FrameClass">
-                                <div class="card-energy-texture overflow-hidden rounded-xl border border-black/15 @NextDesign.SoftSurfaceClass">
-                                    <div class="px-2 py-1 text-left text-[10px] font-extrabold @NextDesign.HeaderClass">
-                                        @NextDesign.Name
-                                    </div>
-                                    <div class="p-1.5">
-                                        <div class="card-art-pattern h-16 rounded border border-neutral-400/70 bg-white/80"></div>
-                                    </div>
-                                </div>
-                            </div>
-                        </button>
-                    </div>
-
-                    <!-- Accessible Browse & Rotate Controls -->
-                    <div class="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs">
-                        <button type="button"
-                                @onclick="SelectPreviousDesign"
-                                class="rounded-lg border border-neutral-300 bg-white px-2.5 py-1 font-bold text-neutral-700 hover:bg-neutral-100">
-                            ‹ Prev Card
-                        </button>
-                        <button type="button"
-                                @onclick="RotateLeft"
-                                class="rounded-lg border border-neutral-300 bg-white px-2.5 py-1 font-semibold text-neutral-700 hover:bg-neutral-100">
-                            ↺ Tilt Left
-                        </button>
-                        <button type="button"
-                                @onclick="ResetRotation"
-                                class="rounded-lg border border-neutral-300 bg-white px-2.5 py-1 font-semibold text-neutral-700 hover:bg-neutral-100">
-                            Reset (@(_previewRotateY)°)
-                        </button>
-                        <button type="button"
-                                @onclick="RotateRight"
-                                class="rounded-lg border border-neutral-300 bg-white px-2.5 py-1 font-semibold text-neutral-700 hover:bg-neutral-100">
-                            ↻ Tilt Right
-                        </button>
-                        <button type="button"
-                                @onclick="SelectNextDesign"
-                                class="rounded-lg border border-neutral-300 bg-white px-2.5 py-1 font-bold text-neutral-700 hover:bg-neutral-100">
-                            Next Card ›
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Categorized Visual Card Thumbnails (Hoverable 3D Tilt) -->
                 <div class="space-y-4">
                     @foreach (var category in Categories)
                     {
@@ -252,15 +180,17 @@
                                     var isSelected = IsDesignSelected(design.Id);
                                     <button type="button"
                                             aria-pressed="@isSelected"
-                                            @onclick="() => SelectCardDesign(design.Id)"
+                                            @onclick="() => SelectCardDesignAsync(design.Id)"
                                             class="@DesignButtonClass(isSelected)">
                                         <div data-tilt-card="true"
                                              data-tilt-max="10"
                                              class="tilt-card w-full rounded-lg p-1 shadow-sm @design.FrameClass">
                                             <div class="card-energy-texture overflow-hidden rounded-md border border-black/15 @design.SoftSurfaceClass">
-                                                <div class="flex items-center justify-between px-1.5 py-1 text-[9px] font-extrabold @design.HeaderClass">
+                                                <div class="flex items-center justify-between gap-1 px-1.5 py-1 text-[9px] font-extrabold @design.HeaderClass">
                                                     <span class="truncate">@design.Name</span>
-                                                    <span class="h-2 w-2 shrink-0 rounded-full border border-white/60 @design.SwatchClass"></span>
+                                                    <span class="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full @design.IconBadgeClass">
+                                                        <TypeIcon DesignId="@design.Id" Size="xs" />
+                                                    </span>
                                                 </div>
                                                 <div class="p-1">
                                                     <div class="card-bevel-frame rounded p-[2px]">
@@ -274,11 +204,11 @@
                                             </div>
                                             <div class="tilt-card-glare" aria-hidden="true"></div>
                                         </div>
-                                        <div class="mt-1.5 flex w-full items-center justify-between gap-1 px-0.5">
-                                            <span class="truncate text-xs font-bold text-neutral-900">@design.Name</span>
+                                        <div class="mt-1.5 flex min-h-[2.6rem] w-full flex-col items-center justify-start gap-1 px-0.5 text-center">
+                                            <span class="w-full truncate text-xs font-bold text-neutral-900">@design.Name</span>
                                             @if (isSelected)
                                             {
-                                                <span class="shrink-0 rounded bg-neutral-950 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                                                <span class="rounded-full bg-neutral-950 px-2 py-0.5 text-center text-[10px] font-bold text-white">
                                                     Selected
                                                 </span>
                                             }

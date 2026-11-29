@@ -2,65 +2,67 @@
 @rendermode @(new InteractiveWebAssemblyRenderMode(prerender: false))
 @using System.Globalization
 
-<PageTitle>Cardbooth — Event Reservation</PageTitle>
+<PageTitle>CB-Dex — Event Reservation</PageTitle>
 
 <SiteHeader ShowCustomerSections="true" />
 
 <main class="mx-auto max-w-5xl px-4 py-8 sm:px-6">
-    @if (Settings.ChristmasMode)
-    {
-        <aside aria-label="Seasonal announcement"
-               class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-holiday-red bg-type-fire-soft px-4 py-3 text-sm text-neutral-950">
-            <div class="flex items-center gap-2.5">
-                <span class="rounded-md bg-holiday-red px-2 py-0.5 text-xs font-extrabold uppercase tracking-wide text-white">
-                    Holiday Special
-                </span>
-                <p class="font-semibold">
-                    Merry Christmas, Cebu! Festive Holiday card templates (Jolly Red, Festive Green, Holiday Gold, Winter Frost) are available below.
-                </p>
-            </div>
-            <a href="#book" class="text-xs font-bold text-holiday-red underline hover:text-neutral-950">
-                Choose a Holiday Card →
-            </a>
-        </aside>
-    }
-
-    <section class="mb-8">
+    <section class="mb-8 text-center sm:text-left">
         <p class="text-xs font-bold uppercase tracking-widest text-neutral-500">
             Pokémon-Themed Photobooth · Cebu, Philippines
         </p>
-        <h1 class="mt-1 text-3xl sm:text-4xl">Reserve the Cardbooth for Your Event</h1>
+        <h1 class="mt-1 text-3xl sm:text-4xl">Reserve Your Cardbooth for This Event!</h1>
         <p class="mt-2 max-w-2xl text-sm text-neutral-600">
             Select an open date on the calendar, preview and pick your card template, and send your event request.
             Every request starts as Pending until reviewed by the vendor.
         </p>
     </section>
 
+    @if (Settings.ChristmasMode)
+    {
+        <HolidayPromoDeck OnSelectHolidayDesign="HandleHolidaySelected" />
+    }
+
     <div class="grid gap-6 lg:grid-cols-12 lg:items-start">
-        <section id="calendar" class="lg:col-span-5">
-            <div class="mb-2 flex items-center justify-between gap-2">
-                <h2 class="text-xl">1. Pick a Date</h2>
-                <span class="rounded-full border border-neutral-300 bg-white px-2.5 py-0.5 text-xs font-semibold text-neutral-600">
-                    @BookingRules.OpenTime.ToString("h:mm tt", CultureInfo.InvariantCulture) – @BookingRules.CloseTime.ToString("h:mm tt", CultureInfo.InvariantCulture)
-                </span>
-            </div>
+        <div class="space-y-6 lg:col-span-5">
+            <section id="calendar">
+                <div class="mb-2 flex items-center justify-between gap-2">
+                    <h2 class="text-xl">1. Pick a Date</h2>
+                    <span class="rounded-full border border-neutral-300 bg-white px-2.5 py-0.5 text-xs font-semibold text-neutral-600">
+                        @BookingRules.OpenTime.ToString("h:mm tt", CultureInfo.InvariantCulture) – @BookingRules.CloseTime.ToString("h:mm tt", CultureInfo.InvariantCulture)
+                    </span>
+                </div>
 
-            <CalendarGrid @ref="_calendarGrid" @bind-SelectedDate="_selectedDate" />
+                <CalendarGrid @ref="_calendarGrid" @bind-SelectedDate="_selectedDate" />
 
-            <div class="mt-3 rounded-xl border border-neutral-200 bg-white px-4 py-2.5 text-sm">
-                <span class="font-semibold text-neutral-950">Selected Date:</span>
-                <span class="ml-1 text-neutral-600">
-                    @(_selectedDate is { } date
-                        ? date.ToString("MMMM d, yyyy", CultureInfo.InvariantCulture)
-                        : "Choose an open date above.")
-                </span>
-            </div>
-        </section>
+                <div class="mt-3 rounded-xl border border-neutral-200 bg-white px-4 py-2.5 text-sm">
+                    <span class="font-semibold text-neutral-950">Selected Date:</span>
+                    <span class="ml-1 text-neutral-600">
+                        @(_selectedDate is { } date
+                            ? date.ToString("MMMM d, yyyy", CultureInfo.InvariantCulture)
+                            : "Choose an open date above.")
+                    </span>
+                </div>
+            </section>
+
+            <section aria-label="Live card template preview">
+                <CardDesignShowcase @bind-SelectedDesignId="_selectedDesignId"
+                                    ShowHolidayDesigns="Settings.ChristmasMode"
+                                    EventTitle="@_preview.Organization"
+                                    EventDate="_selectedDate"
+                                    StartTime="_preview.StartTime"
+                                    EndTime="_preview.EndTime"
+                                    Venue="@_preview.Venue" />
+            </section>
+        </div>
 
         <section id="book" class="lg:col-span-7">
             <h2 class="mb-2 text-xl">2. Event &amp; Card Request</h2>
 
             <BookingForm SelectedDate="_selectedDate"
+                         @bind-SelectedDesignId="_selectedDesignId"
+                         ShowHolidayDesigns="Settings.ChristmasMode"
+                         OnPreviewChanged="HandlePreviewChanged"
                          OnSubmitted="HandleBookingSubmittedAsync"
                          OnDateUnavailable="HandleDateUnavailableAsync" />
         </section>
@@ -68,7 +70,7 @@
 </main>
 
 <footer class="mt-12 border-t border-neutral-200 bg-white py-6 text-center text-xs text-neutral-500">
-    <p>Cardbooth · Cebu, Philippines · Operating hours assumption: 8:00 AM – 10:00 PM</p>
+    <p>CB-Dex · Cebu, Philippines · Operating hours assumption: 8:00 AM – 10:00 PM</p>
     <p class="mt-1">
         <a href="/vendor/login" class="font-semibold text-neutral-700 underline hover:text-neutral-950">
             Vendor Dashboard Login
