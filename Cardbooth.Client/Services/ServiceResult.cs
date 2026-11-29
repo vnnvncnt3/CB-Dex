@@ -13,3 +13,9 @@ public sealed record BookingSubmitResult(bool Succeeded, BookingRequest? Created
     public static BookingSubmitResult Ok(BookingRequest request) => new(true, request);
     public static BookingSubmitResult Fail(string message) => new(false, null, message);
 }
+
+public sealed record CardDesignSaveResult(bool Succeeded, CardDesignOption? Design = null, string? ErrorMessage = null)
+{
+    public static CardDesignSaveResult Ok(CardDesignOption design) => new(true, design);
+    public static CardDesignSaveResult Fail(string message) => new(false, null, message);
+}

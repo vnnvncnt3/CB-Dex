@@ -75,7 +75,7 @@ public partial class BookingRequestFormModel : IValidatableObject
             }
         }
 
-        if (!string.IsNullOrWhiteSpace(CardDesign) && CardDesigns.FindById(CardDesign) is null)
+        if (string.IsNullOrWhiteSpace(CardDesign))
         {
             yield return new ValidationResult(
                 "Please select a valid card design.",
@@ -83,21 +83,26 @@ public partial class BookingRequestFormModel : IValidatableObject
         }
     }
 
-    public BookingRequest ToBookingRequest() => new()
+    public BookingRequest ToBookingRequest()
     {
-        Id = Guid.NewGuid(),
-        Name = Name.Trim(),
-        Organization = Organization.Trim(),
-        ContactNumber = ContactNumber.Trim(),
-        EventDate = EventDate!.Value,
-        StartTime = StartTime!.Value,
-        EndTime = EndTime!.Value,
-        Venue = Venue.Trim(),
-        CardDesign = CardDesign,
-        Notes = string.IsNullOrWhiteSpace(Notes) ? null : Notes.Trim(),
-        Status = BookingStatus.Pending,
-        CreatedAt = DateTime.UtcNow
-    };
+        var id = Guid.NewGuid();
+        return new BookingRequest
+        {
+            Id = id,
+            ReferenceCode = BookingRequest.FormatReferenceCode(id),
+            Name = Name.Trim(),
+            Organization = Organization.Trim(),
+            ContactNumber = ContactNumber.Trim(),
+            EventDate = EventDate!.Value,
+            StartTime = StartTime!.Value,
+            EndTime = EndTime!.Value,
+            Venue = Venue.Trim(),
+            CardDesign = CardDesign,
+            Notes = string.IsNullOrWhiteSpace(Notes) ? null : Notes.Trim(),
+            Status = BookingStatus.Pending,
+            CreatedAt = DateTime.UtcNow
+        };
+    }
 
     [GeneratedRegex(@"^(09|\+639)\d{9}$")]
     private static partial Regex PhilippineMobileRegex();

@@ -16,7 +16,78 @@ public sealed record CardDesignOption(
     string SoftSurfaceClass,
     string FrameClass,
     string IconBadgeClass,
-    string? Description = null);
+    string? Description = null,
+    bool IsActive = true,
+    string? IconKey = null,
+    int Hp = 240)
+{
+    public string EffectiveIconKey => string.IsNullOrWhiteSpace(IconKey) ? Id : IconKey;
+}
+
+public sealed record CardDesignPalette(
+    string Key,
+    string Label,
+    string SwatchClass,
+    string HeaderClass,
+    string SoftSurfaceClass,
+    string FrameClass,
+    string IconBadgeClass);
+
+public sealed record CardDesignIconOption(string Key, string Label);
+
+public static class CardDesignPalettes
+{
+    public static readonly IReadOnlyList<CardDesignPalette> All =
+    [
+        new("classic", "Classic Black", "bg-neutral-950", "bg-neutral-950 text-white", "bg-neutral-100", "bg-neutral-400", "bg-neutral-950 text-white border border-white/80"),
+        new("colorless", "Silver White", "bg-type-colorless", "bg-type-colorless text-neutral-950", "bg-type-colorless-soft", "bg-neutral-300", "bg-type-colorless text-neutral-950 border border-white"),
+        new("fire", "Fire Red", "bg-type-fire", "bg-type-fire text-neutral-950", "bg-type-fire-soft", "bg-accent", "bg-type-fire text-neutral-950 border border-white"),
+        new("water", "Water Blue", "bg-type-water", "bg-type-water text-neutral-950", "bg-type-water-soft", "bg-accent", "bg-type-water text-neutral-950 border border-white"),
+        new("lightning", "Lightning Gold", "bg-type-lightning", "bg-type-lightning text-neutral-950", "bg-type-lightning-soft", "bg-accent", "bg-type-lightning text-neutral-950 border border-white"),
+        new("grass", "Grass Green", "bg-type-grass", "bg-type-grass text-neutral-950", "bg-type-grass-soft", "bg-accent", "bg-type-grass text-neutral-950 border border-white"),
+        new("psychic", "Psychic Violet", "bg-type-psychic", "bg-type-psychic text-white", "bg-type-psychic-soft", "bg-accent", "bg-type-psychic text-neutral-950 border border-white"),
+        new("fairy", "Fairy Rose", "bg-type-fairy", "bg-type-fairy text-neutral-950", "bg-type-fairy-soft", "bg-accent", "bg-type-fairy text-neutral-950 border border-white"),
+        new("fighting", "Fighting Bronze", "bg-type-fighting", "bg-type-fighting text-neutral-950", "bg-type-fighting-soft", "bg-accent", "bg-type-fighting text-neutral-950 border border-white"),
+        new("darkness", "Darkness Obsidian", "bg-type-darkness", "bg-type-darkness text-white", "bg-type-darkness-soft", "bg-neutral-400", "bg-neutral-950 text-white border border-white/80"),
+        new("metal", "Metal Steel", "bg-type-metal", "bg-type-metal text-neutral-950", "bg-type-metal-soft", "bg-neutral-400", "bg-type-metal text-neutral-950 border border-white"),
+        new("ice", "Ice Frost", "bg-type-ice", "bg-type-ice text-neutral-950", "bg-type-ice-soft", "bg-accent", "bg-type-ice text-neutral-950 border border-white"),
+        new("holiday-red", "Holiday Crimson", "bg-holiday-red", "bg-holiday-red text-white", "bg-type-fire-soft", "bg-holiday-gold", "bg-neutral-950 text-white border border-white/80"),
+        new("holiday-green", "Holiday Emerald", "bg-holiday-green", "bg-holiday-green text-white", "bg-type-grass-soft", "bg-holiday-gold", "bg-neutral-950 text-white border border-white/80"),
+        new("holiday-gold", "Holiday Gold", "bg-holiday-gold", "bg-holiday-gold text-neutral-950", "bg-type-lightning-soft", "bg-holiday-red", "bg-neutral-950 text-white border border-white/80")
+    ];
+
+    public static CardDesignPalette FindByKey(string? key) =>
+        All.FirstOrDefault(p => string.Equals(p.Key, key, StringComparison.OrdinalIgnoreCase)) ?? All[0];
+
+    public static string InferPaletteKey(CardDesignOption option) =>
+        All.FirstOrDefault(p =>
+            string.Equals(p.HeaderClass, option.HeaderClass, StringComparison.Ordinal) &&
+            string.Equals(p.FrameClass, option.FrameClass, StringComparison.Ordinal))?.Key
+        ?? "classic";
+}
+
+public static class CardDesignIconOptions
+{
+    public static readonly IReadOnlyList<CardDesignIconOption> All =
+    [
+        new("classic", "Camera (Default)"),
+        new("colorless", "Star / Colorless"),
+        new("fire", "Fire"),
+        new("water", "Water"),
+        new("lightning", "Lightning"),
+        new("grass", "Grass"),
+        new("psychic", "Psychic"),
+        new("fairy", "Fairy"),
+        new("fighting", "Fighting"),
+        new("darkness", "Darkness"),
+        new("metal", "Metal"),
+        new("ice", "Ice"),
+        new("holiday-red", "Santa (Holiday)"),
+        new("holiday-green", "Tree (Holiday)"),
+        new("holiday-gold", "Gold Star (Holiday)"),
+        new("holiday-ice", "Snowflake (Holiday)")
+    ];
+}
 
 /// <summary>
 /// Fixed Tier 1/2 card design catalog. Stored in one place so Tier 3 can swap to database cards cleanly.

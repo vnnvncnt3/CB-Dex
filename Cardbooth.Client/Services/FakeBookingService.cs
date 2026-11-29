@@ -18,6 +18,12 @@ public class FakeBookingService : IBookingService
     public Task<IReadOnlyList<BookingRequest>> GetAllAsync() =>
         Task.FromResult(_store.GetAllRequests());
 
+    public Task<IReadOnlyList<BookingRequest>> LookupAsync(string query) =>
+        Task.FromResult(_store.LookupRequests(query));
+
+    public Task<BookingRequest?> GetByReferenceAsync(string referenceCode) =>
+        Task.FromResult(_store.GetRequestByReference(referenceCode));
+
     public Task<ServiceResult> ApproveAsync(Guid requestId) =>
         Task.FromResult(_store.ApproveRequest(requestId));
 

@@ -12,5 +12,6 @@ builder.Services.AddScoped<IAvailabilityService, FakeAvailabilityService>();
 builder.Services.AddScoped<IBookingService, FakeBookingService>();
 builder.Services.AddScoped<IBlockService, FakeBlockService>();
 builder.Services.AddScoped<IAuthService, FakeAuthService>();
+builder.Services.AddScoped<ICardCatalogService, FakeCardCatalogService>();
 
 await builder.Build().RunAsync();
