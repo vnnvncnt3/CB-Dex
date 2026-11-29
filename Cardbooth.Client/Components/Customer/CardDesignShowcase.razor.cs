@@ -1,12 +1,14 @@
 using Cardbooth.Client.Models;
+using Cardbooth.Client.Services;
 using Microsoft.AspNetCore.Components;
 
 namespace Cardbooth.Client.Components.Customer;
 
-public partial class CardDesignShowcase
+public partial class CardDesignShowcase : IDisposable
 {
-    private static readonly IReadOnlyList<CardDesignOption> NonHolidayDesigns =
-        CardDesigns.All.Where(d => d.Category != CardDesignCategory.HolidaySpecial).ToArray();
+    private IReadOnlyList<CardDesignOption> _allActiveDesigns = CardDesigns.All;
+
+    [Inject] private ICardCatalogService CardCatalog { get; set; } = default!;
 
     [Parameter] public string SelectedDesignId { get; set; } = CardDesigns.DefaultId;
     [Parameter] public EventCallback<string> SelectedDesignIdChanged { get; set; }
@@ -17,8 +19,34 @@ public partial class CardDesignShowcase
     [Parameter] public TimeOnly? EndTime { get; set; }
     [Parameter] public string? Venue { get; set; }
 
-    private IReadOnlyList<CardDesignOption> VisibleDesigns =>
-        ShowHolidayDesigns ? CardDesigns.All : NonHolidayDesigns;
+    protected override async Task OnInitializedAsync()
+    {
+        CardCatalog.CatalogChanged += OnCatalogChanged;
+        _allActiveDesigns = await CardCatalog.GetAllAsync(includeInactive: false);
+    }
+
+    public void Dispose()
+    {
+        CardCatalog.CatalogChanged -= OnCatalogChanged;
+    }
+
+    private void OnCatalogChanged() =>
+        _ = InvokeAsync(async () =>
+        {
+            _allActiveDesigns = await CardCatalog.GetAllAsync(includeInactive: false);
+            StateHasChanged();
+        });
+
+    private IReadOnlyList<CardDesignOption> VisibleDesigns
+    {
+        get
+        {
+            var filtered = ShowHolidayDesigns
+                ? _allActiveDesigns
+                : _allActiveDesigns.Where(d => d.Category != CardDesignCategory.HolidaySpecial).ToArray();
+            return filtered.Count > 0 ? filtered : [CardDesigns.All[0]];
+        }
+    }
 
     private CardDesignOption ActiveDesign =>
         VisibleDesigns.FirstOrDefault(d => string.Equals(d.Id, SelectedDesignId, StringComparison.OrdinalIgnoreCase))

@@ -16,8 +16,19 @@
                 <span class="font-semibold">@confirmed.Organization</span> on
                 <span class="font-semibold">@confirmed.EventDate.ToString("MMMM d, yyyy", CultureInfo.InvariantCulture)</span>
                 (@confirmed.StartTime.ToString("h:mm tt", CultureInfo.InvariantCulture) – @confirmed.EndTime.ToString("h:mm tt", CultureInfo.InvariantCulture))
-                using the <span class="font-semibold">@CardDesigns.GetDisplayName(confirmed.CardDesign)</span> design is now awaiting vendor approval.
+                using the <span class="font-semibold">@CardCatalog.GetDisplayNameSync(confirmed.CardDesign)</span> design is now awaiting vendor approval.
             </p>
+            <div class="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-holiday-green/30 bg-white/90 px-3.5 py-2.5">
+                <div>
+                    <p class="text-[11px] font-bold uppercase tracking-wide text-neutral-500">Booking Reference Code</p>
+                    <p class="font-mono text-base font-extrabold tracking-wider text-neutral-950">@confirmed.DisplayReferenceCode</p>
+                </div>
+                <a href="/ticket/@confirmed.DisplayReferenceCode"
+                   class="inline-flex items-center gap-1.5 rounded-lg bg-neutral-950 px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-neutral-800">
+                    <span>View Status &amp; QR Ticket</span>
+                    <span aria-hidden="true">→</span>
+                </a>
+            </div>
         </div>
     }
 
@@ -156,7 +167,7 @@
                         </span>
                         <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold @ActiveDesign.HeaderClass">
                             <span class="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full @ActiveDesign.IconBadgeClass">
-                                <TypeIcon DesignId="@ActiveDesign.Id" Size="xs" />
+                                <TypeIcon DesignId="@ActiveDesign.Id" IconKey="@ActiveDesign.EffectiveIconKey" Size="xs" />
                             </span>
                             <span class="max-w-[120px] truncate">Selected: @ActiveDesign.Name</span>
                         </span>
@@ -169,7 +180,8 @@
                 <div class="space-y-4">
                     @foreach (var category in Categories)
                     {
-                        var options = GetDesignsByCategory(category);
+                        var options = GetDesignsByCategory(category).ToList();
+                        if (options.Count == 0) continue;
                         <div>
                             <p class="mb-2 text-xs font-bold uppercase tracking-wide text-neutral-600">
                                 @CardDesigns.CategoryLabel(category)
@@ -189,7 +201,7 @@
                                                 <div class="flex items-center justify-between gap-1 px-1.5 py-1 text-[9px] font-extrabold @design.HeaderClass">
                                                     <span class="truncate">@design.Name</span>
                                                     <span class="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full @design.IconBadgeClass">
-                                                        <TypeIcon DesignId="@design.Id" Size="xs" />
+                                                        <TypeIcon DesignId="@design.Id" IconKey="@design.EffectiveIconKey" Size="xs" />
                                                     </span>
                                                 </div>
                                                 <div class="p-1">

@@ -1,3 +1,5 @@
+@if (FeaturedHolidayDesigns.Count > 0)
+{
 <section aria-label="Holiday Special Card Showcase" class="mb-10">
     <div class="mb-4 text-center">
         <span class="inline-block rounded-full bg-holiday-red px-3 py-0.5 text-xs font-extrabold uppercase tracking-wider text-white">
@@ -24,13 +26,13 @@
                                 Holiday Edition
                             </span>
                             <span class="inline-flex h-7 w-7 items-center justify-center rounded-full shadow-sm @design.IconBadgeClass">
-                                <TypeIcon DesignId="@design.Id" Size="sm" />
+                                <TypeIcon DesignId="@design.Id" IconKey="@design.EffectiveIconKey" Size="sm" />
                             </span>
                         </div>
 
                         <div class="my-4 flex flex-col items-center justify-center rounded-lg border border-black/10 bg-white/80 py-5 text-center">
                             <span class="inline-flex h-9 w-9 items-center justify-center rounded-full shadow-sm @design.IconBadgeClass">
-                                <TypeIcon DesignId="@design.Id" Size="lg" />
+                                <TypeIcon DesignId="@design.Id" IconKey="@design.EffectiveIconKey" Size="lg" />
                             </span>
                             <p class="mt-1.5 text-xs font-extrabold text-neutral-900">Merry Christmas</p>
                             <p class="text-[10px] font-semibold text-neutral-500">Limited December Frame</p>
@@ -53,3 +55,4 @@
         }
     </div>
 </section>
+}

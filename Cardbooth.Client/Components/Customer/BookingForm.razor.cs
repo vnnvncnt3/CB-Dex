@@ -13,7 +13,7 @@ public sealed record BookingPreviewState(
     TimeOnly? EndTime,
     string? Venue);
 
-public partial class BookingForm
+public partial class BookingForm : IDisposable
 {
     private static readonly CardDesignCategory[] AllCategories =
     [
@@ -28,6 +28,7 @@ public partial class BookingForm
         CardDesignCategory.PokemonType
     ];
 
+    private IReadOnlyList<CardDesignOption> _activeDesigns = CardDesigns.All;
     private BookingRequestFormModel _form = new();
     private EditContext _editContext = default!;
     private BookingRequest? _confirmedRequest;
@@ -38,6 +39,7 @@ public partial class BookingForm
 
     [Inject] private IAvailabilityService Availability { get; set; } = default!;
     [Inject] private IBookingService BookingService { get; set; } = default!;
+    [Inject] private ICardCatalogService CardCatalog { get; set; } = default!;
 
     [Parameter] public DateOnly? SelectedDate { get; set; }
     [Parameter] public string SelectedDesignId { get; set; } = CardDesigns.DefaultId;
@@ -68,7 +70,10 @@ public partial class BookingForm
             : string.Empty;
 
     private CardDesignOption ActiveDesign =>
-        CardDesigns.FindById(_form.CardDesign) ?? CardDesigns.All[0];
+        _activeDesigns.FirstOrDefault(d => string.Equals(d.Id, _form.CardDesign, StringComparison.OrdinalIgnoreCase))
+        ?? CardCatalog.FindByIdSync(_form.CardDesign)
+        ?? _activeDesigns.FirstOrDefault()
+        ?? CardDesigns.All[0];
 
     private string ReadOnlyDateClass => HasValidationError(nameof(BookingRequestFormModel.EventDate))
         ? "mt-1 w-full rounded-lg border border-holiday-red bg-neutral-100 px-3 py-2 text-sm font-semibold text-neutral-950 placeholder:font-normal placeholder:text-neutral-500"
@@ -82,10 +87,24 @@ public partial class BookingForm
         ? "field-input invalid"
         : "field-input";
 
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
         InitializeForm(SelectedDate, SelectedDesignId);
+        CardCatalog.CatalogChanged += OnCatalogChanged;
+        _activeDesigns = await CardCatalog.GetAllAsync(includeInactive: false);
     }
+
+    public void Dispose()
+    {
+        CardCatalog.CatalogChanged -= OnCatalogChanged;
+    }
+
+    private void OnCatalogChanged() =>
+        _ = InvokeAsync(async () =>
+        {
+            _activeDesigns = await CardCatalog.GetAllAsync(includeInactive: false);
+            StateHasChanged();
+        });
 
     protected override void OnParametersSet()
     {
@@ -121,8 +140,8 @@ public partial class BookingForm
     private bool HasValidationError(string fieldName) =>
         _editContext.GetValidationMessages(new FieldIdentifier(_form, fieldName)).Any();
 
-    private static IEnumerable<CardDesignOption> GetDesignsByCategory(CardDesignCategory category) =>
-        CardDesigns.All.Where(d => d.Category == category);
+    private IEnumerable<CardDesignOption> GetDesignsByCategory(CardDesignCategory category) =>
+        _activeDesigns.Where(d => d.Category == category);
 
     private bool IsDesignSelected(string designId) =>
         string.Equals(_form.CardDesign, designId, StringComparison.OrdinalIgnoreCase);
@@ -190,6 +209,13 @@ public partial class BookingForm
 
         try
         {
+            var selectedCard = await CardCatalog.GetByIdAsync(_form.CardDesign);
+            if (selectedCard is null || !selectedCard.IsActive || (!ShowHolidayDesigns && selectedCard.Category == CardDesignCategory.HolidaySpecial))
+            {
+                _submitError = "The selected card design is no longer available. Please choose another template.";
+                return;
+            }
+
             if (!await Availability.IsDateAvailableAsync(date))
             {
                 _submitError = "This date was just blocked or booked. Please choose another open date.";
@@ -208,8 +234,10 @@ public partial class BookingForm
             }
 
             _confirmedRequest = result.CreatedRequest;
-            InitializeForm(null, CardDesigns.DefaultId);
-            await SelectedDesignIdChanged.InvokeAsync(CardDesigns.DefaultId);
+            var fallbackId = _activeDesigns.FirstOrDefault(d => ShowHolidayDesigns || d.Category != CardDesignCategory.HolidaySpecial)?.Id
+                ?? CardDesigns.DefaultId;
+            InitializeForm(null, fallbackId);
+            await SelectedDesignIdChanged.InvokeAsync(fallbackId);
             await NotifyDetailsChangedAsync();
             await OnSubmitted.InvokeAsync();
         }

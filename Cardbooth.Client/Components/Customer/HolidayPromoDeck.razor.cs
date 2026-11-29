@@ -1,18 +1,43 @@
 using Cardbooth.Client.Models;
+using Cardbooth.Client.Services;
 using Microsoft.AspNetCore.Components;
 
 namespace Cardbooth.Client.Components.Customer;
 
-public partial class HolidayPromoDeck
+public partial class HolidayPromoDeck : IDisposable
 {
+    [Inject] private ICardCatalogService CardCatalog { get; set; } = default!;
+
     [Parameter] public EventCallback<string> OnSelectHolidayDesign { get; set; }
 
-    private IReadOnlyList<CardDesignOption> FeaturedHolidayDesigns { get; } =
-    [
-        CardDesigns.FindById("holiday-red")!,
-        CardDesigns.FindById("holiday-green")!,
-        CardDesigns.FindById("holiday-ice")!
-    ];
+    private IReadOnlyList<CardDesignOption> FeaturedHolidayDesigns { get; set; } = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        CardCatalog.CatalogChanged += OnCatalogChanged;
+        await LoadDesignsAsync();
+    }
+
+    public void Dispose()
+    {
+        CardCatalog.CatalogChanged -= OnCatalogChanged;
+    }
+
+    private void OnCatalogChanged() =>
+        _ = InvokeAsync(async () =>
+        {
+            await LoadDesignsAsync();
+            StateHasChanged();
+        });
+
+    private async Task LoadDesignsAsync()
+    {
+        var active = await CardCatalog.GetAllAsync(includeInactive: false);
+        FeaturedHolidayDesigns = active
+            .Where(d => d.Category == CardDesignCategory.HolidaySpecial)
+            .Take(3)
+            .ToList();
+    }
 
     private Task SelectHolidayCardAsync(string designId) =>
         OnSelectHolidayDesign.InvokeAsync(designId);

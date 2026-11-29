@@ -4,7 +4,7 @@
             <h3 class="text-base">Card Template Preview</h3>
             <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold @ActiveDesign.HeaderClass">
                 <span class="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full @ActiveDesign.IconBadgeClass">
-                    <TypeIcon DesignId="@ActiveDesign.Id" Size="xs" />
+                    <TypeIcon DesignId="@ActiveDesign.Id" IconKey="@ActiveDesign.EffectiveIconKey" Size="xs" />
                 </span>
                 <span class="max-w-[120px] truncate">@ActiveDesign.Name</span>
             </span>
@@ -23,7 +23,7 @@
                     <div class="flex items-center justify-between gap-1 px-1.5 py-1 text-[8px] font-extrabold @PreviousDesign.HeaderClass">
                         <span class="truncate">@PreviousDesign.Name</span>
                         <span class="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full @PreviousDesign.IconBadgeClass">
-                            <TypeIcon DesignId="@PreviousDesign.Id" Size="xs" />
+                            <TypeIcon DesignId="@PreviousDesign.Id" IconKey="@PreviousDesign.EffectiveIconKey" Size="xs" />
                         </span>
                     </div>
                     <div class="p-1">
@@ -53,7 +53,7 @@
                     <div class="flex items-center justify-between gap-1 px-1.5 py-1 text-[8px] font-extrabold @NextDesign.HeaderClass">
                         <span class="truncate">@NextDesign.Name</span>
                         <span class="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full @NextDesign.IconBadgeClass">
-                            <TypeIcon DesignId="@NextDesign.Id" Size="xs" />
+                            <TypeIcon DesignId="@NextDesign.Id" IconKey="@NextDesign.EffectiveIconKey" Size="xs" />
                         </span>
                     </div>
                     <div class="p-1">
