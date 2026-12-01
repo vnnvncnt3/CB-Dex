@@ -4,7 +4,7 @@
   "description": "A mobile-friendly reservation site for a Pokémon-themed photobooth (\"cardbooth\"). Built with Blazor WebAssembly, Tailwind CSS and Supabase.",
   "main": "index.js",
   "scripts": {
-    "css:build": "tailwindcss -i ./Cardbooth/Styles/tailwind.css -o ./Cardbooth/wwwroot/css/tailwind.css --minify",
+    "css:build": "tailwindcss -i ./Cardbooth/Styles/tailwind.css -o ./Cardbooth/wwwroot/css/tailwind.css",
     "css:watch": "tailwindcss -i ./Cardbooth/Styles/tailwind.css -o ./Cardbooth/wwwroot/css/tailwind.css --watch"
   },
   "repository": {
