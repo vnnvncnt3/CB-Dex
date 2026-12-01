@@ -1,32 +1,26 @@
-using Cardbooth.Components;
+using Cardbooth;
+using Cardbooth.Models;
+using Cardbooth.Services;
+using Microsoft.AspNetCore.Components.Web;
+using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 
-var builder = WebApplication.CreateBuilder(args);
+var builder = WebAssemblyHostBuilder.CreateDefault(args);
+builder.RootComponents.Add<App>("#app");
+builder.RootComponents.Add<HeadOutlet>("head::after");
 
-// Add services to the container.
-builder.Services.AddRazorComponents()
-    .AddInteractiveWebAssemblyComponents();
-
-var app = builder.Build();
-
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
+builder.Services.AddScoped(sp => new HttpClient
 {
-    app.UseWebAssemblyDebugging();
-}
-else
-{
-    app.UseExceptionHandler("/Error", createScopeForErrors: true);
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
-    app.UseHsts();
-}
+    BaseAddress = new Uri(builder.HostEnvironment.BaseAddress)
+});
 
-app.UseHttpsRedirection();
+// TODO: Swap Fake* registrations for real Supabase services during database integration.
+builder.Services.AddSingleton<SiteSettings>();
+builder.Services.AddSingleton<IVendorNotificationService, FakeVendorNotificationService>();
+builder.Services.AddSingleton<FakeCardboothStore>();
+builder.Services.AddScoped<IAvailabilityService, FakeAvailabilityService>();
+builder.Services.AddScoped<IBookingService, FakeBookingService>();
+builder.Services.AddScoped<IBlockService, FakeBlockService>();
+builder.Services.AddScoped<IAuthService, FakeAuthService>();
+builder.Services.AddScoped<ICardCatalogService, FakeCardCatalogService>();
 
-app.UseStaticFiles();
-app.UseAntiforgery();
-
-app.MapRazorComponents<App>()
-    .AddInteractiveWebAssemblyRenderMode()
-    .AddAdditionalAssemblies(typeof(Cardbooth.Client._Imports).Assembly);
-
-app.Run();
+await builder.Build().RunAsync();

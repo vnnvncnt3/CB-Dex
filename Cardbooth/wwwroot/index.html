@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CB-Dex — Gotta Snap 'Em All!</title>
+    <base href="/" />
+    <link rel="stylesheet" href="css/tailwind.css" />
+    <link rel="stylesheet" href="Cardbooth.styles.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="icon" type="image/png" href="favicon.png" />
+</head>
+
+<body>
+    <div id="app">
+        <div class="flex min-h-screen flex-col items-center justify-center gap-3 px-4 text-center">
+            <div class="inline-flex items-center gap-2 rounded-2xl border-4 border-neutral-400 bg-white px-5 py-3 shadow-md">
+                <span class="h-3 w-3 animate-ping rounded-full bg-accent"></span>
+                <span class="text-sm font-extrabold tracking-tight text-neutral-950">Loading CB-Dex...</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="blazor-error-ui" style="display: none;">
+        An unhandled error has occurred.
+        <a href="" class="reload">Reload</a>
+        <a class="dismiss">🗙</a>
+    </div>
+
+    <script src="_framework/blazor.webassembly.js"></script>
+    <script src="js/card-tilt.js" defer></script>
+</body>
+
+</html>

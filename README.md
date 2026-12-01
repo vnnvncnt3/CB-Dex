@@ -3,10 +3,9 @@
 A mobile-friendly reservation site for a Pokémon-themed photobooth — *"Gotta Snap 'Em All!"*.
 Built with Blazor WebAssembly (`.NET 8`), Tailwind CSS `3.4.17`, and interface-based services ready for Supabase integration.
 
-## Solution Layout (Why Two Projects?)
+## Project Layout (Standalone Blazor WebAssembly)
 
-- **`Cardbooth/`** (`Microsoft.NET.Sdk.Web`): The ASP.NET Core server host. Serves the outer HTML shell (`App.razor`), static files (`wwwroot/css/tailwind.css`), and route host (`Routes.razor`). No custom backend API or database secrets live here.
-- **`Cardbooth.Client/`** (`Microsoft.NET.Sdk.BlazorWebAssembly`): The browser WebAssembly app. Contains all interactive pages (`Pages/Customer/`, `Pages/Vendor/`), components (`Components/Customer/`, `Components/Vendor/`, `Components/Shared/`), domain/form models (`Models/`), and services (`Services/`).
+- **`Cardbooth/`** (`Microsoft.NET.Sdk.BlazorWebAssembly`): Standalone browser WebAssembly app (`wwwroot/index.html`, `App.razor`, `Program.cs`). Contains all interactive pages (`Pages/Customer/`, `Pages/Vendor/`), components (`Components/Customer/`, `Components/Vendor/`, `Components/Shared/`, `Components/Layout/`), domain/form models (`Models/`), static assets (`wwwroot/`), and Supabase-ready service abstractions (`Services/`).
 
 ## Prerequisites & Local Setup
 
