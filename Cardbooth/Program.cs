@@ -34,10 +34,8 @@ builder.Services.AddSingleton(sp =>
     });
 });
 
-// TODO: Swap Fake* registrations for real Supabase services during database integration.
-builder.Services.AddSingleton<SiteSettings>();                                          // unchanged
-builder.Services.AddSingleton<IVendorNotificationService, FakeVendorNotificationService>(); // unchanged (Stage 4c)
-builder.Services.AddSingleton<FakeCardboothStore>();                                    // unchanged
+builder.Services.AddSingleton<SiteSettings>();
+builder.Services.AddSingleton<IVendorNotificationService, SupabaseVendorNotificationService>();
 builder.Services.AddScoped<IAvailabilityService, SupabaseAvailabilityService>();
 builder.Services.AddScoped<IBookingService, SupabaseBookingService>();
 builder.Services.AddScoped<IBlockService, SupabaseBlockService>();
@@ -58,9 +56,10 @@ catch (Exception ex)
     Console.WriteLine($"Supabase initialization failed: {ex.Message}");
 }
 
-// Load the catalog cache and the Christmas setting before the first render.
+// Load the catalog cache, Christmas setting, and vendor notification listener before the first render.
 await host.Services.GetRequiredService<SupabaseCardCatalogService>().RefreshAsync();
 await host.Services.GetRequiredService<ISiteSettingsService>().LoadAsync();
+await host.Services.GetRequiredService<IVendorNotificationService>().InitializeAsync();
 
 await host.RunAsync();
 

@@ -3,14 +3,14 @@ using Cardbooth.Models;
 namespace Cardbooth.Services;
 
 /// <summary>
-/// Observer-pattern notification service. Components attach/detach themselves to receive live updates.
-/// TODO: Replace with Supabase Realtime during database integration.
+/// Observer-pattern notification service backed by Supabase Realtime + polling fallback.
 /// </summary>
 public interface IVendorNotificationService
 {
     IReadOnlyList<VendorNotification> GetAll();
     int UnreadCount { get; }
-    void Publish(NotificationKind kind, string title, string body, Guid? requestId = null, DateOnly? eventDate = null);
+    Task InitializeAsync();
+    Task RefreshAsync();
     void MarkRead(Guid notificationId);
     void MarkAllRead();
     void Attach(IVendorNotificationObserver observer);
@@ -19,4 +19,5 @@ public interface IVendorNotificationService
     void RequestNavigation(VendorNotification notification);
     VendorNotification? ConsumeNavigationTarget();
     event Action? NavigationRequested;
+    event Action? NotificationsChanged;
 }

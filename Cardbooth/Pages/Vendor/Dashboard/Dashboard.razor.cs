@@ -121,6 +121,7 @@ public partial class Dashboard : IDisposable
         _blockedDates = await BlockService.GetAllAsync();
         _blockedDateSet = _blockedDates.Select(b => b.Date).ToHashSet();
         _activeCatalogCount = (await CardCatalog.GetAllAsync(includeInactive: false)).Count;
+        await NotificationService.RefreshAsync();
     }
 
     private async Task ToggleChristmasModeAsync()

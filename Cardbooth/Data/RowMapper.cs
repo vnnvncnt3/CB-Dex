@@ -111,4 +111,25 @@ internal static class RowMapper
         Description = o.Description,
         IsActive = o.IsActive
     };
+
+    public static NotificationKind ParseNotificationKind(string value) => value switch
+    {
+        "new_request" => NotificationKind.NewRequest,
+        "request_approved" => NotificationKind.RequestApproved,
+        "request_declined" => NotificationKind.RequestDeclined,
+        "date_blocked" => NotificationKind.DateBlocked,
+        "date_unblocked" => NotificationKind.DateUnblocked,
+        "booking_cancelled" => NotificationKind.BookingCancelled,
+        _ => NotificationKind.NewRequest
+    };
+
+    public static VendorNotification ToModel(VendorNotificationRow r) => new(
+        Id: r.Id,
+        Kind: ParseNotificationKind(r.Kind),
+        Title: r.Title,
+        Body: r.Body,
+        CreatedAt: ParseTimestamp(r.CreatedAt),
+        IsRead: !string.IsNullOrWhiteSpace(r.ReadAt),
+        RequestId: r.RequestId,
+        EventDate: string.IsNullOrWhiteSpace(r.EventDate) ? null : ParseDate(r.EventDate));
 }

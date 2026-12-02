@@ -24,7 +24,10 @@ public partial class NotificationBell : IVendorNotificationObserver, IDisposable
     protected override void OnInitialized()
     {
         NotificationService.Attach(this);
+        NotificationService.NotificationsChanged += OnNotificationsChanged;
     }
+
+    private void OnNotificationsChanged() => _ = InvokeAsync(StateHasChanged);
 
     public async Task OnNotificationPublishedAsync()
     {
@@ -43,6 +46,7 @@ public partial class NotificationBell : IVendorNotificationObserver, IDisposable
     public void Dispose()
     {
         NotificationService.Detach(this);
+        NotificationService.NotificationsChanged -= OnNotificationsChanged;
     }
 
     private void Toggle() => _open = !_open;

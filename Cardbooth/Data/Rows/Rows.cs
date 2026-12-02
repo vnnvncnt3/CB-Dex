@@ -91,3 +91,17 @@ public class SiteSettingsRow : BaseModel
     [PrimaryKey("vendor_id")] public Guid VendorId { get; set; }
     [Column("christmas_mode")] public bool ChristmasMode { get; set; } = true;
 }
+
+[Table("vendor_notifications")]
+public class VendorNotificationRow : BaseModel
+{
+    [PrimaryKey("id")] public Guid Id { get; set; }
+    [Column("vendor_id")] public Guid VendorId { get; set; }
+    [Column("kind")] public string Kind { get; set; } = string.Empty;
+    [Column("title")] public string Title { get; set; } = string.Empty;
+    [Column("body")] public string Body { get; set; } = string.Empty;
+    [Column("request_id")] public Guid? RequestId { get; set; }
+    [Column("event_date")] public string? EventDate { get; set; }
+    [Column("created_at")] public string CreatedAt { get; set; } = string.Empty;
+    [Column("read_at")] public string? ReadAt { get; set; }
+}
