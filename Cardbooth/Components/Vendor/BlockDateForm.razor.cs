@@ -9,10 +9,16 @@ namespace Cardbooth.Components.Vendor;
 public partial class BlockDateForm
 {
     private const int PageSize = 10;
+    private static readonly string[] DayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
     private static readonly BlockSource?[] FilterOptions = [null, BlockSource.Manual, BlockSource.ApprovedRequest];
+
+    private enum CalendarDayState { Open, Selected, Blocked, Past }
 
     private BlockDateFormModel _form = new();
     private EditContext _editContext = default!;
+    private DateOnly _today;
+    private DateOnly _firstMonth;
+    private DateOnly _visibleMonth;
     private string? _error;
     private string? _success;
     private bool _submitting;
@@ -62,21 +68,15 @@ public partial class BlockDateForm
             .Take(PageSize)
             .ToList();
 
-    private string MinDateValue =>
-        DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-
-    private string DateValue =>
-        _form.Date is { } date
-            ? date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
-            : string.Empty;
-
-    private string DateInputClass =>
-        _editContext.GetValidationMessages(new FieldIdentifier(_form, nameof(BlockDateFormModel.Date))).Any()
-            ? "field-input invalid"
-            : "field-input";
+    private int LeadingBlanks => (int)_visibleMonth.DayOfWeek;
+    private int DaysInMonth => DateTime.DaysInMonth(_visibleMonth.Year, _visibleMonth.Month);
+    private bool CanGoPrevious => _visibleMonth > _firstMonth;
 
     protected override void OnInitialized()
     {
+        _today = DateOnly.FromDateTime(DateTime.Today);
+        _firstMonth = new DateOnly(_today.Year, _today.Month, 1);
+        _visibleMonth = _firstMonth;
         ResetForm();
     }
 
@@ -87,6 +87,11 @@ public partial class BlockDateForm
             _lastFocusedDate = FocusedDate;
             if (FocusedDate is { } targetDate)
             {
+                var targetMonth = new DateOnly(targetDate.Year, targetDate.Month, 1);
+                if (targetMonth >= _firstMonth)
+                {
+                    _visibleMonth = targetMonth;
+                }
                 _sourceFilter = null;
                 _searchQuery = string.Empty;
                 var index = -1;
@@ -151,15 +156,53 @@ public partial class BlockDateForm
         _ => "All"
     };
 
-    private void OnDateChanged(ChangeEventArgs args)
+    private void PreviousMonth()
     {
-        var raw = args.Value?.ToString();
-        _form.Date = DateOnly.TryParseExact(raw, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsed)
-            ? parsed
-            : null;
+        if (CanGoPrevious) _visibleMonth = _visibleMonth.AddMonths(-1);
+    }
+
+    private void NextMonth() => _visibleMonth = _visibleMonth.AddMonths(1);
+
+    private void SelectCalendarDate(DateOnly date)
+    {
+        _form.Date = date;
         _error = null;
         _success = null;
         _editContext.NotifyFieldChanged(FieldIdentifier.Create(() => _form.Date));
+    }
+
+    private CalendarDayState GetDayState(DateOnly date)
+    {
+        if (date < _today) return CalendarDayState.Past;
+        if (BlockedDates.Any(b => b.Date == date)) return CalendarDayState.Blocked;
+        return date == _form.Date ? CalendarDayState.Selected : CalendarDayState.Open;
+    }
+
+    // Complete Tailwind class strings so Tailwind 3.4.17 scans every calendar day state.
+    private static string GetDayClass(CalendarDayState state) => state switch
+    {
+        CalendarDayState.Selected => "bg-accent font-bold text-neutral-950 ring-2 ring-neutral-950",
+        CalendarDayState.Open => "border border-neutral-200 bg-white text-neutral-950 hover:bg-type-lightning-soft",
+        CalendarDayState.Blocked => "cursor-not-allowed bg-neutral-200 text-neutral-400 line-through",
+        _ => "cursor-not-allowed text-neutral-300"
+    };
+
+    private string? GetDayTooltip(DateOnly date, CalendarDayState state) => state switch
+    {
+        CalendarDayState.Blocked => BlockedDates.FirstOrDefault(b => b.Date == date)?.Reason ?? "Already blocked",
+        _ => null
+    };
+
+    private static string GetDayAriaLabel(DateOnly date, CalendarDayState state)
+    {
+        var text = date.ToString("MMMM d, yyyy", CultureInfo.InvariantCulture);
+        return state switch
+        {
+            CalendarDayState.Selected => $"{text}, selected",
+            CalendarDayState.Open => $"{text}, open to block",
+            CalendarDayState.Blocked => $"{text}, already blocked",
+            _ => $"{text}, past date"
+        };
     }
 
     private async Task HandleValidSubmitAsync()

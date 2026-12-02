@@ -23,11 +23,18 @@
                     <p class="text-[11px] font-bold uppercase tracking-wide text-neutral-500">Booking Reference Code</p>
                     <p class="font-mono text-base font-extrabold tracking-wider text-neutral-950">@confirmed.DisplayReferenceCode</p>
                 </div>
-                <a href="/ticket/@confirmed.DisplayReferenceCode"
-                   class="inline-flex items-center gap-1.5 rounded-lg bg-neutral-950 px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-neutral-800">
-                    <span>View Status &amp; QR Ticket</span>
-                    <span aria-hidden="true">→</span>
-                </a>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button"
+                            @onclick="() => CopyReferenceAsync(confirmed.DisplayReferenceCode)"
+                            class="rounded-lg border border-neutral-300 bg-white px-3 py-2 text-xs font-bold text-neutral-800 transition-colors hover:bg-neutral-100">
+                        @(_copiedReference ? "Copied!" : "Copy Code")
+                    </button>
+                    <a href="/ticket/@confirmed.DisplayReferenceCode"
+                       class="inline-flex items-center gap-1.5 rounded-lg bg-neutral-950 px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-neutral-800">
+                        <span>View Status &amp; QR Ticket</span>
+                        <span aria-hidden="true">→</span>
+                    </a>
+                </div>
             </div>
         </div>
     }
@@ -55,7 +62,7 @@
         <div class="space-y-4 p-5">
             <div>
                 <label for="event-date" class="block text-xs font-bold uppercase tracking-wide text-neutral-700">
-                    Event Date *
+                    Event Date
                 </label>
                 <input id="event-date"
                        type="text"
@@ -69,7 +76,7 @@
             <div class="grid gap-4 sm:grid-cols-2">
                 <div>
                     <label for="customer-name" class="block text-xs font-bold uppercase tracking-wide text-neutral-700">
-                        Name *
+                        Name
                     </label>
                     <InputText id="customer-name"
                                @bind-Value="_form.Name"
@@ -80,7 +87,7 @@
 
                 <div>
                     <label for="contact-number" class="block text-xs font-bold uppercase tracking-wide text-neutral-700">
-                        Contact Number *
+                        Contact Number
                     </label>
                     <InputText id="contact-number"
                                type="tel"
@@ -93,7 +100,7 @@
 
             <div>
                 <label for="organization" class="block text-xs font-bold uppercase tracking-wide text-neutral-700">
-                    Organization / Event Name *
+                    Organization / Event Name
                 </label>
                 <InputText id="organization"
                            @bind-Value="_form.Organization"
@@ -106,7 +113,7 @@
             <div class="grid gap-4 sm:grid-cols-2">
                 <div>
                     <label for="start-time" class="block text-xs font-bold uppercase tracking-wide text-neutral-700">
-                        Event Start Time *
+                        Event Start Time
                     </label>
                     <input id="start-time"
                            type="time"
@@ -120,7 +127,7 @@
 
                 <div>
                     <label for="end-time" class="block text-xs font-bold uppercase tracking-wide text-neutral-700">
-                        Event End Time *
+                        Event End Time
                     </label>
                     <input id="end-time"
                            type="time"
@@ -138,7 +145,7 @@
 
             <div>
                 <label for="venue" class="block text-xs font-bold uppercase tracking-wide text-neutral-700">
-                    Location / Venue *
+                    Location / Venue
                 </label>
                 <InputText id="venue"
                            @bind-Value="_form.Venue"
@@ -251,6 +258,36 @@
                     class="w-full rounded-xl bg-neutral-950 px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-neutral-800 disabled:cursor-not-allowed disabled:bg-neutral-300">
                 @(_submitting ? "Submitting Request..." : "Submit Booking Request")
             </button>
+
+            @if (_confirmedRequest is { } receipt)
+            {
+                <div role="status" class="rounded-xl border-2 border-holiday-green bg-type-grass-soft p-4 text-sm text-neutral-950">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <p class="font-bold text-holiday-green">Booking Receipt Saved — Copy Your Reference Code</p>
+                        <span class="rounded-full border border-holiday-green bg-white px-2.5 py-0.5 text-xs font-bold text-holiday-green">
+                            Pending
+                        </span>
+                    </div>
+                    <div class="mt-2.5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-holiday-green/30 bg-white px-3.5 py-2.5">
+                        <div>
+                            <p class="text-[11px] font-bold uppercase tracking-wide text-neutral-500">Reference Code</p>
+                            <p class="font-mono text-base font-extrabold tracking-wider text-neutral-950">@receipt.DisplayReferenceCode</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button"
+                                    @onclick="() => CopyReferenceAsync(receipt.DisplayReferenceCode)"
+                                    class="rounded-lg border border-neutral-300 bg-white px-3 py-2 text-xs font-bold text-neutral-800 transition-colors hover:bg-neutral-100">
+                                @(_copiedReference ? "Copied!" : "Copy Code")
+                            </button>
+                            <a href="/ticket/@receipt.DisplayReferenceCode"
+                               class="inline-flex items-center gap-1.5 rounded-lg bg-neutral-950 px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-neutral-800">
+                                <span>Track Booking &amp; QR Ticket</span>
+                                <span aria-hidden="true">→</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
         </div>
     </EditForm>
 </div>

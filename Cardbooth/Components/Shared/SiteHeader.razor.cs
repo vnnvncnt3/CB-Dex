@@ -9,6 +9,7 @@ public partial class SiteHeader : IDisposable
     [Inject] private NavigationManager Navigation { get; set; } = default!;
 
     [Parameter] public bool ShowCustomerSections { get; set; } = true;
+    [Parameter] public bool OnLookupPage { get; set; }
 
     private string VendorHref => AuthService.IsSignedIn ? "/vendor" : "/vendor/login";
 

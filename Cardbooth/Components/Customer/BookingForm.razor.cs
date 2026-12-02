@@ -3,6 +3,7 @@ using Cardbooth.Models;
 using Cardbooth.Services;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
+using Microsoft.JSInterop;
 
 namespace Cardbooth.Components.Customer;
 
@@ -34,12 +35,14 @@ public partial class BookingForm : IDisposable
     private BookingRequest? _confirmedRequest;
     private string? _submitError;
     private bool _submitting;
+    private bool _copiedReference;
     private DateOnly? _lastSyncedDate;
     private string _lastSyncedDesignId = CardDesigns.DefaultId;
 
     [Inject] private IAvailabilityService Availability { get; set; } = default!;
     [Inject] private IBookingService BookingService { get; set; } = default!;
     [Inject] private ICardCatalogService CardCatalog { get; set; } = default!;
+    [Inject] private IJSRuntime JS { get; set; } = default!;
 
     [Parameter] public DateOnly? SelectedDate { get; set; }
     [Parameter] public string SelectedDesignId { get; set; } = CardDesigns.DefaultId;
@@ -113,7 +116,11 @@ public partial class BookingForm : IDisposable
             _lastSyncedDate = SelectedDate;
             _form.EventDate = SelectedDate;
             _submitError = null;
-            _confirmedRequest = null;
+            if (SelectedDate is not null)
+            {
+                _confirmedRequest = null;
+                _copiedReference = false;
+            }
             _editContext.NotifyFieldChanged(FieldIdentifier.Create(() => _form.EventDate));
         }
 
@@ -234,6 +241,7 @@ public partial class BookingForm : IDisposable
             }
 
             _confirmedRequest = result.CreatedRequest;
+            _copiedReference = false;
             var fallbackId = _activeDesigns.FirstOrDefault(d => ShowHolidayDesigns || d.Category != CardDesignCategory.HolidaySpecial)?.Id
                 ?? CardDesigns.DefaultId;
             InitializeForm(null, fallbackId);
@@ -244,6 +252,14 @@ public partial class BookingForm : IDisposable
         finally
         {
             _submitting = false;
+        }
+    }
+
+    private async Task CopyReferenceAsync(string referenceCode)
+    {
+        if (await JS.InvokeAsync<bool>("cbdexCopyText", referenceCode))
+        {
+            _copiedReference = true;
         }
     }
 }
