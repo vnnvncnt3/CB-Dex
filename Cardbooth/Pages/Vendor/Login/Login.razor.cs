@@ -13,9 +13,6 @@ public partial class Login
     [Inject] private IAuthService AuthService { get; set; } = default!;
     [Inject] private NavigationManager Navigation { get; set; } = default!;
 
-    private static string FakeEmail => FakeAuthService.DemoEmail;
-    private static string FakePassword => FakeAuthService.DemoPassword;
-
     protected override void OnInitialized()
     {
         if (AuthService.IsSignedIn)

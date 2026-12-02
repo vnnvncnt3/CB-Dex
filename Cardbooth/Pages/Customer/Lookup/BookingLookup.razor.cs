@@ -38,12 +38,6 @@ public partial class BookingLookup
 
     private Task HandleSearchAsync() => ExecuteSearchAsync(_searchQuery);
 
-    private Task QuickLookupAsync(string code)
-    {
-        _searchQuery = code;
-        return ExecuteSearchAsync(code);
-    }
-
     private async Task ExecuteSearchAsync(string rawQuery)
     {
         _copied = false;
@@ -51,7 +45,7 @@ public partial class BookingLookup
 
         if (string.IsNullOrWhiteSpace(rawQuery))
         {
-            _searchError = "Please enter a booking reference code (e.g., CB-111101) or mobile number.";
+            _searchError = "Please enter your booking reference code (e.g., CB-7K4M9Q2X).";
             _hasSearched = false;
             _matches = [];
             _selectedBooking = null;

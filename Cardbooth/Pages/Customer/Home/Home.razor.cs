@@ -1,5 +1,6 @@
 using Cardbooth.Components.Customer;
 using Cardbooth.Models;
+using Cardbooth.Services;
 using Microsoft.AspNetCore.Components;
 
 namespace Cardbooth.Pages.Customer.Home;
@@ -7,6 +8,7 @@ namespace Cardbooth.Pages.Customer.Home;
 public partial class Home
 {
     [Inject] private SiteSettings Settings { get; set; } = default!;
+    [Inject] private ISiteSettingsService SiteSettingsService { get; set; } = default!;
 
     private CalendarGrid? _calendarGrid;
     private DateOnly? _selectedDate = null;
@@ -17,6 +19,8 @@ public partial class Home
         BookingRules.DefaultStartTime,
         BookingRules.DefaultEndTime,
         null);
+
+    protected override Task OnInitializedAsync() => SiteSettingsService.LoadAsync();
 
     private void HandleHolidaySelected(string designId)
     {

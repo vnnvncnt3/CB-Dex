@@ -1447,10 +1447,6 @@ h1,
   border-color: rgb(30 122 77 / 0.3);
 }
 
-.border-holiday-green\/40 {
-  border-color: rgb(30 122 77 / 0.4);
-}
-
 .border-holiday-red {
   --tw-border-opacity: 1;
   border-color: rgb(200 16 46 / var(--tw-border-opacity, 1));
@@ -2416,10 +2412,6 @@ h1,
   text-decoration-line: underline;
 }
 
-.hover\:opacity-85:hover {
-  opacity: 0.85;
-}
-
 .hover\:opacity-90:hover {
   opacity: 0.9;
 }
@@ -2657,6 +2649,10 @@ h1,
   .sm\:text-4xl {
     font-size: 2.25rem;
     line-height: 2.5rem;
+  }
+
+  .sm\:normal-case {
+    text-transform: none;
   }
 
   .sm\:hover\:scale-105:hover {
