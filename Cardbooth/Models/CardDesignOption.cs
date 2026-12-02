@@ -53,7 +53,8 @@ public static class CardDesignPalettes
         new("ice", "Ice Frost", "bg-type-ice", "bg-type-ice text-neutral-950", "bg-type-ice-soft", "bg-accent", "bg-type-ice text-neutral-950 border border-white"),
         new("holiday-red", "Holiday Crimson", "bg-holiday-red", "bg-holiday-red text-white", "bg-type-fire-soft", "bg-holiday-gold", "bg-neutral-950 text-white border border-white/80"),
         new("holiday-green", "Holiday Emerald", "bg-holiday-green", "bg-holiday-green text-white", "bg-type-grass-soft", "bg-holiday-gold", "bg-neutral-950 text-white border border-white/80"),
-        new("holiday-gold", "Holiday Gold", "bg-holiday-gold", "bg-holiday-gold text-neutral-950", "bg-type-lightning-soft", "bg-holiday-red", "bg-neutral-950 text-white border border-white/80")
+        new("holiday-gold", "Holiday Gold", "bg-holiday-gold", "bg-holiday-gold text-neutral-950", "bg-type-lightning-soft", "bg-holiday-red", "bg-neutral-950 text-white border border-white/80"),
+        new("holiday-ice", "Holiday Frost", "bg-type-ice", "bg-type-ice text-neutral-950", "bg-type-ice-soft", "bg-neutral-300", "bg-neutral-950 text-white border border-white/80"),
     ];
 
     public static CardDesignPalette FindByKey(string? key) =>

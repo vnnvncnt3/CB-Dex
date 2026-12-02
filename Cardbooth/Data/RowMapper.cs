@@ -66,4 +66,49 @@ internal static class RowMapper
         Source = r.Source == "manual" ? BlockSource.Manual : BlockSource.ApprovedRequest,
         BookingRequestId = r.BookingRequestId
     };
+
+    public static CardDesignCategory ParseCategory(string value) => value switch
+    {
+        "holiday_special" => CardDesignCategory.HolidaySpecial,
+        "pokemon_type" => CardDesignCategory.PokemonType,
+        _ => CardDesignCategory.Standard
+    };
+
+    public static string CategoryToDb(CardDesignCategory category) => category switch
+    {
+        CardDesignCategory.HolidaySpecial => "holiday_special",
+        CardDesignCategory.PokemonType => "pokemon_type",
+        _ => "standard"
+    };
+
+    // Tailwind classes live in C# (so Tailwind can see them); the database stores only the palette key.
+    public static CardDesignOption ToOption(CardDesignRow r)
+    {
+        var palette = CardDesignPalettes.FindByKey(r.PaletteKey);
+        return new CardDesignOption(
+            Id: r.Id,
+            Name: r.Name,
+            Category: ParseCategory(r.Category),
+            SwatchClass: palette.SwatchClass,
+            HeaderClass: palette.HeaderClass,
+            SoftSurfaceClass: palette.SoftSurfaceClass,
+            FrameClass: palette.FrameClass,
+            IconBadgeClass: palette.IconBadgeClass,
+            Description: string.IsNullOrWhiteSpace(r.Description) ? null : r.Description,
+            IsActive: r.IsActive,
+            IconKey: r.IconKey,
+            Hp: r.Hp);
+    }
+
+    public static CardDesignRow ToRow(CardDesignOption o) => new()
+    {
+        Id = o.Id,
+        Name = o.Name,
+        Category = CategoryToDb(o.Category),
+        PaletteKey = CardDesignPalettes.InferPaletteKey(o),
+        IconKey = o.EffectiveIconKey,
+        Hp = o.Hp,
+        Description = o.Description,
+        IsActive = o.IsActive
+    };
 }

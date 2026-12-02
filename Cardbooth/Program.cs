@@ -42,7 +42,9 @@ builder.Services.AddScoped<IAvailabilityService, SupabaseAvailabilityService>();
 builder.Services.AddScoped<IBookingService, SupabaseBookingService>();
 builder.Services.AddScoped<IBlockService, SupabaseBlockService>();
 builder.Services.AddScoped<IAuthService, SupabaseAuthService>();
-builder.Services.AddScoped<ICardCatalogService, FakeCardCatalogService>();              // unchanged (Stage 4b)
+builder.Services.AddSingleton<SupabaseCardCatalogService>();
+builder.Services.AddSingleton<ICardCatalogService>(sp => sp.GetRequiredService<SupabaseCardCatalogService>());
+builder.Services.AddSingleton<ISiteSettingsService, SupabaseSiteSettingsService>();
 
 var host = builder.Build();
 
@@ -56,4 +58,9 @@ catch (Exception ex)
     Console.WriteLine($"Supabase initialization failed: {ex.Message}");
 }
 
+// Load the catalog cache and the Christmas setting before the first render.
+await host.Services.GetRequiredService<SupabaseCardCatalogService>().RefreshAsync();
+await host.Services.GetRequiredService<ISiteSettingsService>().LoadAsync();
+
 await host.RunAsync();
+

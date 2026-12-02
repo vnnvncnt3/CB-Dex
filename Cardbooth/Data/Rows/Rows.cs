@@ -62,3 +62,32 @@ public class LookupRowDto
     [JsonPropertyName("status")] public string Status { get; set; } = "pending";
     [JsonPropertyName("created_at")] public string CreatedAt { get; set; } = string.Empty;
 }
+
+[Table("card_designs")]
+public class CardDesignRow : BaseModel
+{
+    [PrimaryKey("id", true)] public string Id { get; set; } = string.Empty;
+    [Column("vendor_id", nullValueHandling: JsonIgnoreCondition.WhenWritingNull)] public Guid? VendorId { get; set; }
+    [Column("name")] public string Name { get; set; } = string.Empty;
+    [Column("category")] public string Category { get; set; } = "pokemon_type";
+    [Column("palette_key")] public string PaletteKey { get; set; } = "fire";
+    [Column("icon_key")] public string IconKey { get; set; } = "fire";
+    [Column("hp")] public int Hp { get; set; } = 240;
+    [Column("description")] public string? Description { get; set; }
+    [Column("is_active")] public bool IsActive { get; set; } = true;
+    [Column("sort_order", ignoreOnInsert: true, ignoreOnUpdate: true)] public int SortOrder { get; set; }
+    [Column("created_at", ignoreOnInsert: true, ignoreOnUpdate: true)] public string? CreatedAt { get; set; }
+}
+
+[Table("booking_requests")]
+public class BookingDesignRow : BaseModel
+{
+    [Column("card_design_id")] public string CardDesignId { get; set; } = string.Empty;
+}
+
+[Table("site_settings")]
+public class SiteSettingsRow : BaseModel
+{
+    [PrimaryKey("vendor_id")] public Guid VendorId { get; set; }
+    [Column("christmas_mode")] public bool ChristmasMode { get; set; } = true;
+}

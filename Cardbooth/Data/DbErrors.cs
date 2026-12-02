@@ -40,4 +40,17 @@ internal static class DbErrors
         catch (JsonException) { /* not JSON, fall through */ }
         return Generic;
     }
+
+    public static bool HasCode(Exception ex, string code)
+{
+    if (ex is not PostgrestException { Content: { Length: > 0 } content }) return false;
+    try
+    {
+        using var doc = JsonDocument.Parse(content);
+        return doc.RootElement.ValueKind == JsonValueKind.Object
+            && doc.RootElement.TryGetProperty("code", out var c)
+            && c.GetString() == code;
+    }
+    catch (JsonException) { return false; }
+}
 }

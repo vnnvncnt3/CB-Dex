@@ -32,6 +32,7 @@ public partial class Dashboard : IDisposable
     [Inject] private IVendorNotificationService NotificationService { get; set; } = default!;
     [Inject] private NavigationManager Navigation { get; set; } = default!;
     [Inject] private SiteSettings Settings { get; set; } = default!;
+    [Inject] private ISiteSettingsService SiteSettingsService { get; set; } = default!;
 
     private int PendingCount => _requests.Count(r => r.Status == BookingStatus.Pending);
     private int ApprovedCount => _requests.Count(r => r.Status == BookingStatus.Approved);
@@ -122,9 +123,16 @@ public partial class Dashboard : IDisposable
         _activeCatalogCount = (await CardCatalog.GetAllAsync(includeInactive: false)).Count;
     }
 
-    private void ToggleChristmasMode()
+    private async Task ToggleChristmasModeAsync()
     {
-        Settings.ChristmasMode = !Settings.ChristmasMode;
+        _actionMessage = null;
+        _actionError = null;
+
+        var result = await SiteSettingsService.SetChristmasModeAsync(!Settings.ChristmasMode);
+        if (!result.Succeeded)
+        {
+            _actionError = result.ErrorMessage;
+        }
     }
 
     private async Task HandleApproveAsync(Guid requestId)
