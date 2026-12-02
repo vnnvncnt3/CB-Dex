@@ -240,14 +240,15 @@ public partial class BookingForm : IDisposable
                 return;
             }
 
-            _confirmedRequest = result.CreatedRequest;
-            _copiedReference = false;
+            var created = result.CreatedRequest;
+            await OnSubmitted.InvokeAsync();
             var fallbackId = _activeDesigns.FirstOrDefault(d => ShowHolidayDesigns || d.Category != CardDesignCategory.HolidaySpecial)?.Id
                 ?? CardDesigns.DefaultId;
             InitializeForm(null, fallbackId);
             await SelectedDesignIdChanged.InvokeAsync(fallbackId);
             await NotifyDetailsChangedAsync();
-            await OnSubmitted.InvokeAsync();
+            _confirmedRequest = created;
+            _copiedReference = false;
         }
         finally
         {
