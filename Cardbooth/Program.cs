@@ -35,14 +35,14 @@ builder.Services.AddSingleton(sp =>
 });
 
 // TODO: Swap Fake* registrations for real Supabase services during database integration.
-builder.Services.AddSingleton<SiteSettings>();
-builder.Services.AddSingleton<IVendorNotificationService, FakeVendorNotificationService>();
-builder.Services.AddSingleton<FakeCardboothStore>();
-builder.Services.AddScoped<IAvailabilityService, FakeAvailabilityService>();
-builder.Services.AddScoped<IBookingService, FakeBookingService>();
-builder.Services.AddScoped<IBlockService, FakeBlockService>();
-builder.Services.AddScoped<IAuthService, FakeAuthService>();
-builder.Services.AddScoped<ICardCatalogService, FakeCardCatalogService>();
+builder.Services.AddSingleton<SiteSettings>();                                          // unchanged
+builder.Services.AddSingleton<IVendorNotificationService, FakeVendorNotificationService>(); // unchanged (Stage 4c)
+builder.Services.AddSingleton<FakeCardboothStore>();                                    // unchanged
+builder.Services.AddScoped<IAvailabilityService, SupabaseAvailabilityService>();
+builder.Services.AddScoped<IBookingService, SupabaseBookingService>();
+builder.Services.AddScoped<IBlockService, SupabaseBlockService>();
+builder.Services.AddScoped<IAuthService, SupabaseAuthService>();
+builder.Services.AddScoped<ICardCatalogService, FakeCardCatalogService>();              // unchanged (Stage 4b)
 
 var host = builder.Build();
 
