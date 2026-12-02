@@ -41,7 +41,13 @@ begin
   if not public.is_date_available(p_event_date) then
     raise exception 'That date is no longer available. Please choose another open date.';
   end if;
-  if not exists (select 1 from public.card_designs d where d.id = p_card_design_id and d.is_active) then
+  if not exists (
+    select 1 from public.card_designs d
+    join public.site_settings s on s.vendor_id = d.vendor_id
+    where d.id = p_card_design_id
+      and d.is_active
+      and (d.category <> 'holiday_special' or s.christmas_mode)
+  ) then
     raise exception 'The selected card design is no longer available. Please choose another template.';
   end if;
   if (select count(*) from public.booking_requests r
