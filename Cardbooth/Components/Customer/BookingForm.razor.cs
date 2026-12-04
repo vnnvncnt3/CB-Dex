@@ -16,26 +16,15 @@ public sealed record BookingPreviewState(
 
 public partial class BookingForm : IDisposable
 {
-    private static readonly CardDesignCategory[] AllCategories =
-    [
-        CardDesignCategory.Standard,
-        CardDesignCategory.HolidaySpecial,
-        CardDesignCategory.PokemonType
-    ];
-
-    private static readonly CardDesignCategory[] NonHolidayCategories =
-    [
-        CardDesignCategory.Standard,
-        CardDesignCategory.PokemonType
-    ];
-
     private IReadOnlyList<CardDesignOption> _activeDesigns = CardDesigns.All;
+    private IReadOnlyList<CardCategoryOption> _categories = CardDesigns.DefaultCategories;
     private BookingRequestFormModel _form = new();
     private EditContext _editContext = default!;
     private BookingRequest? _confirmedRequest;
     private string? _submitError;
     private bool _submitting;
     private bool _copiedReference;
+    private bool _scrollToReceiptPending;
     private DateOnly? _lastSyncedDate;
     private string _lastSyncedDesignId = CardDesigns.DefaultId;
 
@@ -52,7 +41,8 @@ public partial class BookingForm : IDisposable
     [Parameter] public EventCallback OnDateUnavailable { get; set; }
     [Parameter] public bool ShowHolidayDesigns { get; set; } = true;
 
-    private CardDesignCategory[] Categories => ShowHolidayDesigns ? AllCategories : NonHolidayCategories;
+    private IEnumerable<CardCategoryOption> Categories =>
+        ShowHolidayDesigns ? _categories : _categories.Where(c => !c.IsHolidayGated);
 
     private string FormattedSelectedDate =>
         _form.EventDate is { } date
@@ -94,6 +84,7 @@ public partial class BookingForm : IDisposable
     {
         InitializeForm(SelectedDate, SelectedDesignId);
         CardCatalog.CatalogChanged += OnCatalogChanged;
+        _categories = await CardCatalog.GetCategoriesAsync();
         _activeDesigns = await CardCatalog.GetAllAsync(includeInactive: false);
     }
 
@@ -105,6 +96,7 @@ public partial class BookingForm : IDisposable
     private void OnCatalogChanged() =>
         _ = InvokeAsync(async () =>
         {
+            _categories = await CardCatalog.GetCategoriesAsync();
             _activeDesigns = await CardCatalog.GetAllAsync(includeInactive: false);
             StateHasChanged();
         });
@@ -147,8 +139,8 @@ public partial class BookingForm : IDisposable
     private bool HasValidationError(string fieldName) =>
         _editContext.GetValidationMessages(new FieldIdentifier(_form, fieldName)).Any();
 
-    private IEnumerable<CardDesignOption> GetDesignsByCategory(CardDesignCategory category) =>
-        _activeDesigns.Where(d => d.Category == category);
+    private IEnumerable<CardDesignOption> GetDesignsByCategory(string categoryId) =>
+        _activeDesigns.Where(d => string.Equals(d.Category, categoryId, StringComparison.OrdinalIgnoreCase));
 
     private bool IsDesignSelected(string designId) =>
         string.Equals(_form.CardDesign, designId, StringComparison.OrdinalIgnoreCase);
@@ -217,7 +209,10 @@ public partial class BookingForm : IDisposable
         try
         {
             var selectedCard = await CardCatalog.GetByIdAsync(_form.CardDesign);
-            if (selectedCard is null || !selectedCard.IsActive || (!ShowHolidayDesigns && selectedCard.Category == CardDesignCategory.HolidaySpecial))
+            var isHolidayGated = selectedCard is not null &&
+                (_categories.FirstOrDefault(c => string.Equals(c.Id, selectedCard.Category, StringComparison.OrdinalIgnoreCase))?.IsHolidayGated
+                 ?? string.Equals(selectedCard.Category, CardDesignCategory.HolidaySpecial, StringComparison.OrdinalIgnoreCase));
+            if (selectedCard is null || !selectedCard.IsActive || (!ShowHolidayDesigns && isHolidayGated))
             {
                 _submitError = "The selected card design is no longer available. Please choose another template.";
                 return;
@@ -242,17 +237,29 @@ public partial class BookingForm : IDisposable
 
             var created = result.CreatedRequest;
             await OnSubmitted.InvokeAsync();
-            var fallbackId = _activeDesigns.FirstOrDefault(d => ShowHolidayDesigns || d.Category != CardDesignCategory.HolidaySpecial)?.Id
+            var fallbackId = _activeDesigns.FirstOrDefault(d =>
+                ShowHolidayDesigns || !(_categories.FirstOrDefault(c => string.Equals(c.Id, d.Category, StringComparison.OrdinalIgnoreCase))?.IsHolidayGated
+                    ?? string.Equals(d.Category, CardDesignCategory.HolidaySpecial, StringComparison.OrdinalIgnoreCase)))?.Id
                 ?? CardDesigns.DefaultId;
             InitializeForm(null, fallbackId);
             await SelectedDesignIdChanged.InvokeAsync(fallbackId);
             await NotifyDetailsChangedAsync();
             _confirmedRequest = created;
             _copiedReference = false;
+            _scrollToReceiptPending = true;
         }
         finally
         {
             _submitting = false;
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_scrollToReceiptPending)
+        {
+            _scrollToReceiptPending = false;
+            await JS.InvokeVoidAsync("cbdexScrollToElement", "booking-receipt-banner");
         }
     }
 

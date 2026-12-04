@@ -4,7 +4,7 @@
 <div class="space-y-4">
     @if (_confirmedRequest is { } confirmed)
     {
-        <div role="status" class="rounded-2xl border-2 border-holiday-green bg-type-grass-soft p-4 text-sm text-neutral-950">
+        <div id="booking-receipt-banner" role="status" class="scroll-mt-20 rounded-2xl border-2 border-holiday-green bg-type-grass-soft p-4 text-sm text-neutral-950">
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <p class="font-bold text-holiday-green">Booking request submitted (Pending review)</p>
                 <span class="rounded-full border border-holiday-green bg-white px-2.5 py-0.5 text-xs font-bold text-holiday-green">
@@ -172,9 +172,9 @@
                         <span class="block text-xs font-bold uppercase tracking-wide text-neutral-700">
                             Card Design Template
                         </span>
-                        <span class="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-xs font-bold @ActiveDesign.HeaderClass">
-                            <span class="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full @ActiveDesign.IconBadgeClass">
-                                <TypeIcon DesignId="@ActiveDesign.Id" IconKey="@ActiveDesign.EffectiveIconKey" Size="xs" />
+                        <span style="@ActiveDesign.HeaderStyle" class="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-xs font-bold @ActiveDesign.HeaderClass">
+                            <span style="@ActiveDesign.IconBadgeStyle" class="inline-flex h-4 w-4 shrink-0 items-center justify-center overflow-hidden rounded-full @ActiveDesign.IconBadgeClass">
+                                <TypeIcon DesignId="@ActiveDesign.Id" IconKey="@ActiveDesign.EffectiveIconKey" CustomIconUrl="@ActiveDesign.CustomIconDataUrl" Size="xs" />
                             </span>
                             <span>Selected: @ActiveDesign.Name</span>
                         </span>
@@ -187,11 +187,11 @@
                 <div class="space-y-4">
                     @foreach (var category in Categories)
                     {
-                        var options = GetDesignsByCategory(category).ToList();
+                        var options = GetDesignsByCategory(category.Id).ToList();
                         if (options.Count == 0) continue;
                         <div>
                             <p class="mb-2 text-xs font-bold uppercase tracking-wide text-neutral-600">
-                                @CardDesigns.CategoryLabel(category)
+                                @category.Name
                             </p>
                             <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4">
                                 @foreach (var design in options)
@@ -203,12 +203,13 @@
                                             class="@DesignButtonClass(isSelected)">
                                         <div data-tilt-card="true"
                                              data-tilt-max="10"
+                                             style="@design.FrameStyle"
                                              class="tilt-card w-full rounded-lg p-1 shadow-sm @design.FrameClass">
-                                            <div class="card-energy-texture overflow-hidden rounded-md border border-black/15 @design.SoftSurfaceClass">
-                                                <div class="flex items-center justify-between gap-1 px-1.5 py-1 text-[9px] font-extrabold @design.HeaderClass">
+                                            <div style="@design.SurfaceStyle" class="card-energy-texture overflow-hidden rounded-md border border-black/15 @design.SoftSurfaceClass">
+                                                <div style="@design.HeaderStyle" class="flex items-center justify-between gap-1 px-1.5 py-1 text-[9px] font-extrabold @design.HeaderClass">
                                                     <span class="truncate">@design.Name</span>
-                                                    <span class="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full @design.IconBadgeClass">
-                                                        <TypeIcon DesignId="@design.Id" IconKey="@design.EffectiveIconKey" Size="xs" />
+                                                    <span style="@design.IconBadgeStyle" class="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center overflow-hidden rounded-full @design.IconBadgeClass">
+                                                        <TypeIcon DesignId="@design.Id" IconKey="@design.EffectiveIconKey" CustomIconUrl="@design.CustomIconDataUrl" Size="xs" />
                                                     </span>
                                                 </div>
                                                 <div class="p-1">
@@ -258,36 +259,6 @@
                     class="w-full rounded-xl bg-neutral-950 px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-neutral-800 disabled:cursor-not-allowed disabled:bg-neutral-300">
                 @(_submitting ? "Submitting Request..." : "Submit Booking Request")
             </button>
-
-            @if (_confirmedRequest is { } receipt)
-            {
-                <div role="status" class="rounded-xl border-2 border-holiday-green bg-type-grass-soft p-4 text-sm text-neutral-950">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <p class="font-bold text-holiday-green">Booking Receipt Saved — Copy Your Reference Code</p>
-                        <span class="rounded-full border border-holiday-green bg-white px-2.5 py-0.5 text-xs font-bold text-holiday-green">
-                            Pending
-                        </span>
-                    </div>
-                    <div class="mt-2.5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-holiday-green/30 bg-white px-3.5 py-2.5">
-                        <div>
-                            <p class="text-[11px] font-bold uppercase tracking-wide text-neutral-500">Reference Code</p>
-                            <p class="font-mono text-base font-extrabold tracking-wider text-neutral-950">@receipt.DisplayReferenceCode</p>
-                        </div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <button type="button"
-                                    @onclick="() => CopyReferenceAsync(receipt.DisplayReferenceCode)"
-                                    class="rounded-lg border border-neutral-300 bg-white px-3 py-2 text-xs font-bold text-neutral-800 transition-colors hover:bg-neutral-100">
-                                @(_copiedReference ? "Copied!" : "Copy Code")
-                            </button>
-                            <a href="/ticket/@receipt.DisplayReferenceCode"
-                               class="inline-flex items-center gap-1.5 rounded-lg bg-neutral-950 px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-neutral-800">
-                                <span>Track Booking &amp; QR Ticket</span>
-                                <span aria-hidden="true">→</span>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            }
         </div>
     </EditForm>
 </div>

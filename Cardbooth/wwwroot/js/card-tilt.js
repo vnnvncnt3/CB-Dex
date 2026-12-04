@@ -60,4 +60,36 @@
             return false;
         }
     };
+
+    window.cbdexScrollToElement = (elementId) => {
+        const el = document.getElementById(elementId);
+        if (el) {
+            el.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+    };
+
+    window.cbdexResizeLogoImage = (dataUrl, maxSize = 96) =>
+        new Promise((resolve) => {
+            const img = new Image();
+            img.onload = () => {
+                const canvas = document.createElement("canvas");
+                canvas.width = maxSize;
+                canvas.height = maxSize;
+                const ctx = canvas.getContext("2d");
+                if (!ctx) {
+                    resolve(dataUrl);
+                    return;
+                }
+                ctx.clearRect(0, 0, maxSize, maxSize);
+                const scale = Math.min(maxSize / img.width, maxSize / img.height);
+                const drawW = Math.round(img.width * scale);
+                const drawH = Math.round(img.height * scale);
+                const offsetX = Math.round((maxSize - drawW) / 2);
+                const offsetY = Math.round((maxSize - drawH) / 2);
+                ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+                resolve(canvas.toDataURL("image/png"));
+            };
+            img.onerror = () => resolve(dataUrl);
+            img.src = dataUrl;
+        });
 })();
