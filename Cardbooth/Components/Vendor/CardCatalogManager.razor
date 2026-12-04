@@ -15,6 +15,100 @@
         </div>
     }
 
+    @if (_isCategoryManagerOpen)
+    {
+        <section aria-label="Manage Card Categories" class="card-frame overflow-hidden">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 bg-neutral-100 px-5 py-3">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-wider text-neutral-500">Catalog Categories</p>
+                    <h3 class="text-lg">Add, Rename, or Remove Categories</h3>
+                </div>
+                <button type="button"
+                        @onclick="CloseCategoryManager"
+                        class="rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-xs font-bold text-neutral-700 hover:bg-neutral-50">
+                    Close
+                </button>
+            </div>
+
+            <div class="space-y-4 p-5">
+                <form @onsubmit="CreateCategoryAsync" @onsubmit:preventDefault="true" class="flex flex-col gap-2 sm:flex-row">
+                    <input type="text"
+                           @bind="_newCategoryName"
+                           maxlength="40"
+                           placeholder="New category name (e.g., New Year, Wedding)..."
+                           aria-label="New category name"
+                           class="field-input !mt-0 flex-1" />
+                    <button type="submit"
+                            disabled="@_categoryBusy"
+                            class="rounded-xl bg-neutral-950 px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-neutral-800 disabled:cursor-not-allowed disabled:bg-neutral-300">
+                        @(_categoryBusy ? "Saving..." : "+ Add Category")
+                    </button>
+                </form>
+
+                <ul class="divide-y divide-neutral-200 rounded-xl border border-neutral-200 bg-white">
+                    @foreach (var cat in _categories)
+                    {
+                        var templateCount = GetCategoryDesignCount(cat.Id);
+                        var isRenaming = string.Equals(_editingCategoryId, cat.Id, StringComparison.OrdinalIgnoreCase);
+
+                        <li class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm">
+                            @if (isRenaming)
+                            {
+                                <div class="flex flex-1 flex-wrap items-center gap-2">
+                                    <input type="text"
+                                           @bind="_editingCategoryName"
+                                           maxlength="40"
+                                           aria-label="Rename category"
+                                           class="field-input !mt-0 max-w-xs" />
+                                    <button type="button"
+                                            disabled="@_categoryBusy"
+                                            @onclick="() => SaveCategoryRenameAsync(cat.Id)"
+                                            class="rounded-lg bg-neutral-950 px-3 py-1.5 text-xs font-bold text-white hover:bg-neutral-800">
+                                        Save
+                                    </button>
+                                    <button type="button"
+                                            @onclick="CancelCategoryRename"
+                                            class="rounded-lg border border-neutral-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-neutral-700 hover:bg-neutral-100">
+                                        Cancel
+                                    </button>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="font-bold text-neutral-950">@cat.Name</span>
+                                    <span class="rounded-full bg-neutral-100 px-2 py-0.5 text-[11px] font-semibold text-neutral-600">
+                                        @(templateCount == 1 ? "1 card" : $"{templateCount} cards")
+                                    </span>
+                                    @if (cat.IsHolidayGated)
+                                    {
+                                        <span class="rounded-full bg-type-fire-soft px-2 py-0.5 text-[10px] font-bold text-holiday-red">
+                                            Christmas Mode Linked
+                                        </span>
+                                    }
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <button type="button"
+                                            @onclick="() => BeginCategoryRename(cat)"
+                                            class="rounded-lg border border-neutral-300 bg-white px-2.5 py-1 text-xs font-bold text-neutral-800 hover:bg-neutral-100">
+                                        Rename
+                                    </button>
+                                    <button type="button"
+                                            disabled="@(cat.IsHolidayGated || templateCount > 0 || _categoryBusy)"
+                                            title="@(cat.IsHolidayGated ? "Linked to Christmas Mode toggle" : templateCount > 0 ? "Move or delete templates in this category first" : "Delete category")"
+                                            @onclick="() => DeleteCategoryAsync(cat.Id)"
+                                            class="rounded-lg border border-holiday-red/40 bg-white px-2.5 py-1 text-xs font-bold text-holiday-red hover:bg-type-fire-soft disabled:cursor-not-allowed disabled:border-neutral-200 disabled:text-neutral-400 disabled:hover:bg-white">
+                                        Delete
+                                    </button>
+                                </div>
+                            }
+                        </li>
+                    }
+                </ul>
+            </div>
+        </section>
+    }
+
     @if (_isEditorOpen)
     {
         <section aria-label="Card Design Editor" class="card-frame overflow-hidden">
@@ -67,9 +161,10 @@
                                 Category
                             </label>
                             <InputSelect id="card-category" @bind-Value="_editorModel.Category" class="field-input">
-                                <option value="@CardDesignCategory.Standard">Standard Themes</option>
-                                <option value="@CardDesignCategory.PokemonType">Pokémon Type Themes</option>
-                                <option value="@CardDesignCategory.HolidaySpecial">Holiday Special (Christmas)</option>
+                                @foreach (var cat in _categories)
+                                {
+                                    <option value="@cat.Id">@cat.Name</option>
+                                }
                             </InputSelect>
                         </div>
 
@@ -82,40 +177,186 @@
                         </div>
                     </div>
 
-                    <div>
-                        <span class="block text-xs font-bold uppercase tracking-wide text-neutral-700">
-                            Color Palette
-                        </span>
-                        <div class="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-5">
+                    <!-- Canva-style Color Palette Picker -->
+                    <div class="space-y-2.5 rounded-xl border border-neutral-200 bg-neutral-50/70 p-3.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="block text-xs font-bold uppercase tracking-wide text-neutral-700">
+                                Color Palette
+                            </span>
+                            <span class="text-[11px] font-semibold text-neutral-500">
+                                @(_editorModel.IsCustomPalette ? $"Custom ({_editorModel.CustomHeaderHex})" : ActivePalette.Label)
+                            </span>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2.5 pt-0.5">
+                            <!-- Rainbow + Custom Color Wheel Button -->
+                            <label title="Pick custom color"
+                                   aria-label="Pick custom theme color"
+                                   class="@CustomColorWheelClass(_editorModel.IsCustomPalette)"
+                                   style="background: conic-gradient(#ef4444, #f59e0b, #eab308, #22c55e, #06b6d4, #3b82f6, #8b5cf6, #ec4899, #ef4444);">
+                                <span class="flex h-6 w-6 items-center justify-center rounded-full bg-white text-sm font-extrabold text-neutral-900 shadow-sm">
+                                    +
+                                </span>
+                                <input type="color"
+                                       value="@_editorModel.CustomHeaderHex"
+                                       @oninput="OnCustomHeaderColorPicked"
+                                       class="sr-only" />
+                            </label>
+
+                            <!-- Custom Active Color Swatch -->
+                            <button type="button"
+                                    title="Use custom palette (@_editorModel.CustomHeaderHex)"
+                                    aria-label="Select custom palette"
+                                    @onclick="EnableCustomPalette"
+                                    class="@SwatchCircleButtonClass(_editorModel.IsCustomPalette)"
+                                    style="background-color: @_editorModel.CustomHeaderHex;">
+                            </button>
+
+                            <span class="h-6 w-px bg-neutral-300" aria-hidden="true"></span>
+
+                            <!-- Built-in Palette Circles -->
                             @foreach (var palette in CardDesignPalettes.All)
                             {
                                 var selected = string.Equals(_editorModel.PaletteKey, palette.Key, StringComparison.OrdinalIgnoreCase);
                                 <button type="button"
-                                        @onclick="() => SelectPalette(palette.Key)"
+                                        title="@palette.Label"
+                                        aria-label="@palette.Label"
                                         aria-pressed="@selected"
-                                        class="@PaletteButtonClass(selected)">
-                                    <span class="h-4 w-4 shrink-0 rounded-full border border-black/20 @palette.SwatchClass"></span>
-                                    <span class="truncate text-[11px] font-semibold text-neutral-800">@palette.Label</span>
+                                        @onclick="() => SelectPalette(palette.Key)"
+                                        class="@SwatchCircleButtonClass(selected)"
+                                        style="background-color: @palette.SwatchHex;">
                                 </button>
                             }
                         </div>
+
+                        @if (_editorModel.IsCustomPalette)
+                        {
+                            <div class="grid gap-3 border-t border-neutral-200 pt-3 sm:grid-cols-3">
+                                <div>
+                                    <label for="custom-header-hex" class="block text-[11px] font-bold text-neutral-700">Header Color</label>
+                                    <div class="mt-1 flex items-center gap-1.5">
+                                        <input id="custom-header-hex"
+                                               type="color"
+                                               value="@_editorModel.CustomHeaderHex"
+                                               @oninput="OnCustomHeaderColorPicked"
+                                               class="h-8 w-9 cursor-pointer rounded border border-neutral-300 bg-white p-0.5" />
+                                        <input type="text"
+                                               value="@_editorModel.CustomHeaderHex"
+                                               @onchange="OnCustomHeaderHexTyped"
+                                               maxlength="7"
+                                               aria-label="Header hex color"
+                                               class="w-full rounded-lg border border-neutral-300 bg-white px-2 py-1 font-mono text-xs text-neutral-900" />
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label for="custom-frame-hex" class="block text-[11px] font-bold text-neutral-700">Frame Border</label>
+                                    <div class="mt-1 flex items-center gap-1.5">
+                                        <input id="custom-frame-hex"
+                                               type="color"
+                                               value="@_editorModel.CustomFrameHex"
+                                               @oninput="OnCustomFrameColorPicked"
+                                               class="h-8 w-9 cursor-pointer rounded border border-neutral-300 bg-white p-0.5" />
+                                        <input type="text"
+                                               value="@_editorModel.CustomFrameHex"
+                                               @onchange="OnCustomFrameHexTyped"
+                                               maxlength="7"
+                                               aria-label="Frame hex color"
+                                               class="w-full rounded-lg border border-neutral-300 bg-white px-2 py-1 font-mono text-xs text-neutral-900" />
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <div class="flex items-center justify-between">
+                                        <label for="custom-surface-hex" class="block text-[11px] font-bold text-neutral-700">Card Surface</label>
+                                        <button type="button"
+                                                @onclick="ResetSurfaceAndFrameFromHeader"
+                                                class="text-[10px] font-bold text-neutral-600 underline hover:text-neutral-950">
+                                            Auto-tint
+                                        </button>
+                                    </div>
+                                    <div class="mt-1 flex items-center gap-1.5">
+                                        <input id="custom-surface-hex"
+                                               type="color"
+                                               value="@_editorModel.CustomSurfaceHex"
+                                               @oninput="OnCustomSurfaceColorPicked"
+                                               class="h-8 w-9 cursor-pointer rounded border border-neutral-300 bg-white p-0.5" />
+                                        <input type="text"
+                                               value="@_editorModel.CustomSurfaceHex"
+                                               @onchange="OnCustomSurfaceHexTyped"
+                                               maxlength="7"
+                                               aria-label="Surface hex color"
+                                               class="w-full rounded-lg border border-neutral-300 bg-white px-2 py-1 font-mono text-xs text-neutral-900" />
+                                    </div>
+                                </div>
+                            </div>
+                        }
                     </div>
 
-                    <div>
+                    <!-- Built-in Icons + Importable Transparent PNG / SVG Logo -->
+                    <div class="space-y-3 rounded-xl border border-neutral-200 bg-neutral-50/70 p-3.5">
                         <span class="block text-xs font-bold uppercase tracking-wide text-neutral-700">
                             Element / Theme Logo
                         </span>
-                        <div class="mt-2 grid grid-cols-4 gap-2 sm:grid-cols-8">
+
+                        <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-dashed border-neutral-300 bg-white p-3">
+                            <div class="flex items-center gap-3">
+                                <span style="@EditorPreviewDesign.IconBadgeStyle"
+                                      class="inline-flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full @EditorPreviewDesign.IconBadgeClass">
+                                    <TypeIcon DesignId="@EditorPreviewDesign.Id"
+                                              IconKey="@EditorPreviewDesign.EffectiveIconKey"
+                                              CustomIconUrl="@_editorModel.CustomIconDataUrl"
+                                              Size="lg" />
+                                </span>
+                                <div>
+                                    <p class="text-xs font-bold text-neutral-900">
+                                        @(string.IsNullOrWhiteSpace(_editorModel.CustomIconDataUrl)
+                                            ? "Import Custom PNG or SVG Logo"
+                                            : "Custom Logo Imported (Fixed-Size Fit)")
+                                    </p>
+                                    <p class="text-[11px] text-neutral-500">
+                                        Supports transparent .png and .svg; oversized images auto-fit cleanly.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-2">
+                                <label class="cursor-pointer rounded-lg bg-neutral-950 px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-neutral-800">
+                                    <span>@(_uploadingIcon ? "Processing..." : "Upload PNG / SVG")</span>
+                                    <InputFile OnChange="HandleLogoUploadAsync"
+                                               accept=".png,.svg,image/png,image/svg+xml"
+                                               class="hidden" />
+                                </label>
+
+                                @if (!string.IsNullOrWhiteSpace(_editorModel.CustomIconDataUrl))
+                                {
+                                    <button type="button"
+                                            @onclick="ClearCustomIcon"
+                                            class="rounded-lg border border-neutral-300 bg-white px-2.5 py-1.5 text-xs font-bold text-neutral-700 hover:bg-neutral-100">
+                                        Remove Logo
+                                    </button>
+                                }
+                            </div>
+                        </div>
+
+                        @if (!string.IsNullOrWhiteSpace(_iconUploadError))
+                        {
+                            <p class="text-xs font-medium text-holiday-red">@_iconUploadError</p>
+                        }
+
+                        <div class="grid grid-cols-4 gap-2 sm:grid-cols-8">
                             @foreach (var iconOpt in CardDesignIconOptions.All)
                             {
-                                var selected = string.Equals(_editorModel.IconKey, iconOpt.Key, StringComparison.OrdinalIgnoreCase);
+                                var selected = string.IsNullOrWhiteSpace(_editorModel.CustomIconDataUrl) &&
+                                               string.Equals(_editorModel.IconKey, iconOpt.Key, StringComparison.OrdinalIgnoreCase);
                                 <button type="button"
                                         title="@iconOpt.Label"
                                         aria-label="@iconOpt.Label"
                                         aria-pressed="@selected"
                                         @onclick="() => SelectIcon(iconOpt.Key)"
                                         class="@IconButtonClass(selected)">
-                                    <span class="inline-flex h-6 w-6 items-center justify-center rounded-full @ActivePalette.IconBadgeClass">
+                                    <span style="@EditorPreviewDesign.IconBadgeStyle"
+                                          class="inline-flex h-6 w-6 items-center justify-center rounded-full @ActivePalette.IconBadgeClass">
                                         <TypeIcon DesignId="@iconOpt.Key" IconKey="@iconOpt.Key" Size="sm" />
                                     </span>
                                 </button>
@@ -136,7 +377,7 @@
 
                     <div class="flex flex-wrap items-center gap-3 pt-1">
                         <button type="submit"
-                                disabled="@_saving"
+                                disabled="@(_saving || _uploadingIcon)"
                                 class="rounded-xl bg-neutral-950 px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-neutral-800 disabled:cursor-not-allowed disabled:bg-neutral-300">
                             @(_saving ? "Saving..." : (IsEditing ? "Save Template Changes" : "Create Card Template"))
                         </button>
@@ -165,24 +406,36 @@
             <div>
                 <h2 class="text-lg">Card Design Catalog</h2>
                 <p class="text-xs text-neutral-500">
-                    Add new card templates, customize themes &amp; HP, or hide seasonal editions from booking.
+                    Manage categories, custom colors, transparent PNG/SVG logos, or seasonal editions.
                 </p>
             </div>
-            <button type="button"
-                    @onclick="OpenCreateEditor"
-                    class="rounded-xl bg-neutral-950 px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-neutral-800">
-                + New Card Template
-            </button>
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button"
+                        @onclick="ToggleCategoryManager"
+                        class="rounded-xl border border-neutral-300 bg-white px-3.5 py-2 text-xs font-bold text-neutral-800 transition-colors hover:bg-neutral-50">
+                    @(_isCategoryManagerOpen ? "Hide Categories" : "Manage Categories")
+                </button>
+                <button type="button"
+                        @onclick="OpenCreateEditor"
+                        class="rounded-xl bg-neutral-950 px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-neutral-800">
+                    + New Card Template
+                </button>
+            </div>
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 bg-white px-5 py-3">
             <div class="flex flex-wrap items-center gap-1.5">
-                @foreach (var category in CategoryFilters)
+                <button type="button"
+                        @onclick="() => SetCategoryFilter(null)"
+                        class="@CategoryFilterButtonClass(null)">
+                    All (@_designs.Count)
+                </button>
+                @foreach (var cat in _categories)
                 {
                     <button type="button"
-                            @onclick="() => SetCategoryFilter(category)"
-                            class="@CategoryFilterButtonClass(category)">
-                        @(category is null ? $"All ({_designs.Count})" : CardDesigns.CategoryLabel(category.Value))
+                            @onclick="() => SetCategoryFilter(cat.Id)"
+                            class="@CategoryFilterButtonClass(cat.Id)">
+                        @cat.Name
                     </button>
                 }
             </div>
@@ -215,7 +468,7 @@
                     <article class="@CardContainerClass(design.IsActive)">
                         <div class="flex items-center justify-between gap-2 text-[11px]">
                             <span class="rounded-full bg-neutral-100 px-2.5 py-0.5 font-semibold text-neutral-700">
-                                @ShortCategoryLabel(design.Category)
+                                @CategoryDisplayName(design.Category)
                             </span>
                             <div class="flex items-center gap-1.5">
                                 <span class="font-semibold text-neutral-500">
@@ -228,14 +481,14 @@
                         </div>
 
                         <!-- Mini Card Preview -->
-                        <div class="mt-3 rounded-xl p-1.5 shadow-sm @design.FrameClass">
-                            <div class="card-energy-texture overflow-hidden rounded-lg border border-black/15 @design.SoftSurfaceClass">
-                                <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 text-xs font-extrabold @design.HeaderClass">
+                        <div style="@design.FrameStyle" class="mt-3 rounded-xl p-1.5 shadow-sm @design.FrameClass">
+                            <div style="@design.SurfaceStyle" class="card-energy-texture overflow-hidden rounded-lg border border-black/15 @design.SoftSurfaceClass">
+                                <div style="@design.HeaderStyle" class="flex items-center justify-between gap-2 px-2.5 py-1.5 text-xs font-extrabold @design.HeaderClass">
                                     <span class="truncate">@design.Name</span>
                                     <div class="flex shrink-0 items-center gap-1">
                                         <span class="text-[9px] opacity-80">HP @design.Hp</span>
-                                        <span class="inline-flex h-5 w-5 items-center justify-center rounded-full @design.IconBadgeClass">
-                                            <TypeIcon DesignId="@design.Id" IconKey="@design.EffectiveIconKey" Size="xs" />
+                                        <span style="@design.IconBadgeStyle" class="inline-flex h-5 w-5 items-center justify-center overflow-hidden rounded-full @design.IconBadgeClass">
+                                            <TypeIcon DesignId="@design.Id" IconKey="@design.EffectiveIconKey" CustomIconUrl="@design.CustomIconDataUrl" Size="xs" />
                                         </span>
                                     </div>
                                 </div>
