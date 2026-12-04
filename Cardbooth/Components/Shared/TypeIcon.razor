@@ -1,4 +1,8 @@
-@if (IsEmoji)
+@if (HasCustomImage)
+{
+    <img src="@CustomIconUrl" alt="" class="@ImageSizeClass shrink-0 rounded-full object-contain select-none" />
+}
+else if (IsEmoji)
 {
     <span class="@EmojiSizeClass leading-none select-none" aria-hidden="true">@Emoji</span>
 }

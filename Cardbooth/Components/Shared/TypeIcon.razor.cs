@@ -6,10 +6,21 @@ public partial class TypeIcon
 {
     [Parameter, EditorRequired] public string DesignId { get; set; } = string.Empty;
     [Parameter] public string? IconKey { get; set; }
+    [Parameter] public string? CustomIconUrl { get; set; }
     [Parameter] public string Size { get; set; } = "md";
+
+    private bool HasCustomImage => !string.IsNullOrWhiteSpace(CustomIconUrl);
 
     private string NormalizedId =>
         (string.IsNullOrWhiteSpace(IconKey) ? DesignId : IconKey).Trim().ToLowerInvariant();
+
+    private string ImageSizeClass => Size switch
+    {
+        "xs" => "h-3 w-3",
+        "sm" => "h-4 w-4",
+        "lg" => "h-6 w-6",
+        _ => "h-4 w-4"
+    };
 
     private bool IsEmoji => NormalizedId is "holiday-red" or "holiday-green" or "holiday-gold" or "holiday-ice";
 
