@@ -13,20 +13,40 @@ public class SupabaseCardCatalogService : ICardCatalogService
 
     private readonly Supabase.Client _db;
     private List<CardDesignOption> _cache = [];
+    private List<CardCategoryOption> _categoryCache = [.. CardDesigns.DefaultCategories];
 
     public event Action? CatalogChanged;
 
     public SupabaseCardCatalogService(Supabase.Client db) => _db = db;
 
-    /// <summary>Reloads the cache from the database. Keeps the old cache if the request fails.</summary>
+    /// <summary>Reloads the card and category caches from the database. Keeps old caches on failure.</summary>
     public async Task RefreshAsync()
     {
         try
         {
-            var response = await _db.From<CardDesignRow>()
+            var catTask = _db.From<CardCategoryRow>()
                 .Order("sort_order", Ordering.Ascending)
                 .Order("created_at", Ordering.Ascending)
                 .Get();
+            var designTask = _db.From<CardDesignRow>()
+                .Order("sort_order", Ordering.Ascending)
+                .Order("created_at", Ordering.Ascending)
+                .Get();
+
+            try
+            {
+                var catResponse = await catTask;
+                if (catResponse.Models.Count > 0)
+                {
+                    _categoryCache = catResponse.Models.Select(RowMapper.ToCategoryOption).ToList();
+                }
+            }
+            catch (Exception ex)
+            {
+                DbErrors.Handle("load card_categories", ex);
+            }
+
+            var response = await designTask;
             _cache = response.Models.Select(RowMapper.ToOption).ToList();
         }
         catch (Exception ex)
@@ -52,6 +72,136 @@ public class SupabaseCardCatalogService : ICardCatalogService
 
     public string GetDisplayNameSync(string? id) =>
         FindByIdSync(id)?.Name ?? CardDesigns.GetDisplayName(id);
+
+    public async Task<IReadOnlyList<CardCategoryOption>> GetCategoriesAsync()
+    {
+        await RefreshAsync();
+        return _categoryCache.ToList();
+    }
+
+    public IReadOnlyList<CardCategoryOption> GetCategoriesSync() => _categoryCache.ToList();
+
+    public string GetCategoryLabelSync(string? categoryId)
+    {
+        if (string.IsNullOrWhiteSpace(categoryId)) return "Other";
+        return _categoryCache.FirstOrDefault(c => string.Equals(c.Id, categoryId, StringComparison.OrdinalIgnoreCase))?.Name
+               ?? CardDesigns.CategoryLabel(categoryId);
+    }
+
+    public async Task<CardCategorySaveResult> CreateCategoryAsync(string name)
+    {
+        var trimmed = name?.Trim();
+        if (string.IsNullOrWhiteSpace(trimmed))
+            return CardCategorySaveResult.Fail("Please enter a category name.");
+        if (trimmed.Length > 40)
+            return CardCategorySaveResult.Fail("Category name cannot exceed 40 characters.");
+
+        await RefreshAsync();
+        if (_categoryCache.Any(c => string.Equals(c.Name, trimmed, StringComparison.OrdinalIgnoreCase)))
+            return CardCategorySaveResult.Fail($"A category named \"{trimmed}\" already exists.");
+
+        var baseSlug = Slugify(trimmed);
+        var slug = baseSlug;
+        var suffix = 2;
+        while (_categoryCache.Any(c => string.Equals(c.Id, slug, StringComparison.OrdinalIgnoreCase)))
+        {
+            slug = $"{baseSlug}-{suffix++}";
+        }
+
+        var nextOrder = (_categoryCache.Count > 0 ? _categoryCache.Max(c => c.SortOrder) : 30) + 10;
+        var row = new CardCategoryRow
+        {
+            Id = slug,
+            Name = trimmed,
+            SortOrder = nextOrder,
+            IsHolidayGated = false
+        };
+
+        try
+        {
+            await _db.From<CardCategoryRow>().Insert(row);
+            await RefreshAsync();
+            CatalogChanged?.Invoke();
+            return CardCategorySaveResult.Ok(RowMapper.ToCategoryOption(row));
+        }
+        catch (Exception ex) when (DbErrors.HasCode(ex, "23505"))
+        {
+            return CardCategorySaveResult.Fail($"A category named \"{trimmed}\" already exists.");
+        }
+        catch (Exception ex)
+        {
+            return CardCategorySaveResult.Fail(DbErrors.Handle("create card_category", ex));
+        }
+    }
+
+    public async Task<CardCategorySaveResult> UpdateCategoryAsync(string id, string name)
+    {
+        var trimmed = name?.Trim();
+        if (string.IsNullOrWhiteSpace(trimmed))
+            return CardCategorySaveResult.Fail("Please enter a category name.");
+        if (trimmed.Length > 40)
+            return CardCategorySaveResult.Fail("Category name cannot exceed 40 characters.");
+
+        await RefreshAsync();
+        var existing = _categoryCache.FirstOrDefault(c => string.Equals(c.Id, id, StringComparison.OrdinalIgnoreCase));
+        if (existing is null)
+            return CardCategorySaveResult.Fail("Category was not found.");
+
+        if (_categoryCache.Any(c => !string.Equals(c.Id, id, StringComparison.OrdinalIgnoreCase)
+                                    && string.Equals(c.Name, trimmed, StringComparison.OrdinalIgnoreCase)))
+            return CardCategorySaveResult.Fail($"Another category named \"{trimmed}\" already exists.");
+
+        try
+        {
+            await _db.From<CardCategoryRow>()
+                .Filter("id", Operator.Equals, existing.Id)
+                .Set(x => x.Name, trimmed)
+                .Update();
+            await RefreshAsync();
+            CatalogChanged?.Invoke();
+            return CardCategorySaveResult.Ok(existing with { Name = trimmed });
+        }
+        catch (Exception ex) when (DbErrors.HasCode(ex, "23505"))
+        {
+            return CardCategorySaveResult.Fail($"Another category named \"{trimmed}\" already exists.");
+        }
+        catch (Exception ex)
+        {
+            return CardCategorySaveResult.Fail(DbErrors.Handle("update card_category", ex));
+        }
+    }
+
+    public async Task<ServiceResult> DeleteCategoryAsync(string id)
+    {
+        await RefreshAsync();
+        var existing = _categoryCache.FirstOrDefault(c => string.Equals(c.Id, id, StringComparison.OrdinalIgnoreCase));
+        if (existing is null) return ServiceResult.Fail("Category was not found.");
+        if (_categoryCache.Count <= 1)
+            return ServiceResult.Fail("At least one category must remain.");
+        if (existing.IsHolidayGated)
+            return ServiceResult.Fail("The seasonal Holiday category cannot be deleted (it controls Christmas Mode). You can rename it if needed.");
+
+        if (_cache.Any(d => string.Equals(d.Category, existing.Id, StringComparison.OrdinalIgnoreCase)))
+            return ServiceResult.Fail("Move or delete all card templates inside this category before removing it.");
+
+        try
+        {
+            await _db.From<CardCategoryRow>()
+                .Filter("id", Operator.Equals, existing.Id)
+                .Delete();
+            await RefreshAsync();
+            CatalogChanged?.Invoke();
+            return ServiceResult.Ok();
+        }
+        catch (Exception ex) when (DbErrors.HasCode(ex, "23503"))
+        {
+            return ServiceResult.Fail("Move or delete all card templates inside this category before removing it.");
+        }
+        catch (Exception ex)
+        {
+            return ServiceResult.Fail(DbErrors.Handle("delete card_category", ex));
+        }
+    }
 
     // Vendor only: visitors can't read booking_requests, so this returns empty for them.
     public async Task<IReadOnlyDictionary<string, int>> GetUsageCountsAsync()
@@ -189,7 +339,6 @@ public class SupabaseCardCatalogService : ICardCatalogService
         }
         catch (Exception ex) when (DbErrors.HasCode(ex, "23503"))
         {
-            // The database refuses to delete a design that existing bookings still point to.
             return ServiceResult.Fail(
                 "This design is referenced by existing bookings. Deactivate it instead so past bookings keep their card preview.");
         }
@@ -199,10 +348,14 @@ public class SupabaseCardCatalogService : ICardCatalogService
         }
     }
 
+    private bool IsHolidayCategory(string categoryId) =>
+        _categoryCache.FirstOrDefault(c => string.Equals(c.Id, categoryId, StringComparison.OrdinalIgnoreCase))?.IsHolidayGated
+        ?? string.Equals(categoryId, CardDesignCategory.HolidaySpecial, StringComparison.OrdinalIgnoreCase);
+
     private bool HasOtherActiveNonHoliday(string excludedId) =>
         _cache.Any(d => !string.Equals(d.Id, excludedId, StringComparison.OrdinalIgnoreCase)
                         && d.IsActive
-                        && d.Category != CardDesignCategory.HolidaySpecial);
+                        && !IsHolidayCategory(d.Category));
 
     private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 

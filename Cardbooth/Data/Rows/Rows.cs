@@ -63,6 +63,16 @@ public class LookupRowDto
     [JsonPropertyName("created_at")] public string CreatedAt { get; set; } = string.Empty;
 }
 
+[Table("card_categories")]
+public class CardCategoryRow : BaseModel
+{
+    [PrimaryKey("id", true)] public string Id { get; set; } = string.Empty;
+    [Column("vendor_id", nullValueHandling: JsonIgnoreCondition.WhenWritingNull)] public Guid? VendorId { get; set; }
+    [Column("name")] public string Name { get; set; } = string.Empty;
+    [Column("sort_order")] public int SortOrder { get; set; } = 1000;
+    [Column("is_holiday_gated")] public bool IsHolidayGated { get; set; }
+}
+
 [Table("card_designs")]
 public class CardDesignRow : BaseModel
 {
@@ -75,6 +85,10 @@ public class CardDesignRow : BaseModel
     [Column("hp")] public int Hp { get; set; } = 240;
     [Column("description")] public string? Description { get; set; }
     [Column("is_active")] public bool IsActive { get; set; } = true;
+    [Column("custom_header_hex")] public string? CustomHeaderHex { get; set; }
+    [Column("custom_frame_hex")] public string? CustomFrameHex { get; set; }
+    [Column("custom_surface_hex")] public string? CustomSurfaceHex { get; set; }
+    [Column("icon_data_url")] public string? IconDataUrl { get; set; }
     [Column("sort_order", ignoreOnInsert: true, ignoreOnUpdate: true)] public int SortOrder { get; set; }
     [Column("created_at", ignoreOnInsert: true, ignoreOnUpdate: true)] public string? CreatedAt { get; set; }
 }

@@ -67,28 +67,43 @@ internal static class RowMapper
         BookingRequestId = r.BookingRequestId
     };
 
-    public static CardDesignCategory ParseCategory(string value) => value switch
-    {
-        "holiday_special" => CardDesignCategory.HolidaySpecial,
-        "pokemon_type" => CardDesignCategory.PokemonType,
-        _ => CardDesignCategory.Standard
-    };
+    public static CardCategoryOption ToCategoryOption(CardCategoryRow r) => new(
+        Id: r.Id,
+        Name: r.Name,
+        SortOrder: r.SortOrder,
+        IsHolidayGated: r.IsHolidayGated);
 
-    public static string CategoryToDb(CardDesignCategory category) => category switch
-    {
-        CardDesignCategory.HolidaySpecial => "holiday_special",
-        CardDesignCategory.PokemonType => "pokemon_type",
-        _ => "standard"
-    };
-
-    // Tailwind classes live in C# (so Tailwind can see them); the database stores only the palette key.
+    // Tailwind classes live in C# (so Tailwind can see them); custom colors override via inline styles when set.
     public static CardDesignOption ToOption(CardDesignRow r)
     {
+        var category = string.IsNullOrWhiteSpace(r.Category) ? CardDesignCategory.Standard : r.Category;
+        if (!string.IsNullOrWhiteSpace(r.CustomHeaderHex))
+        {
+            var headerHex = CardColorUtils.NormalizeHex(r.CustomHeaderHex);
+            return new CardDesignOption(
+                Id: r.Id,
+                Name: r.Name,
+                Category: category,
+                SwatchClass: "bg-neutral-500",
+                HeaderClass: "text-neutral-950",
+                SoftSurfaceClass: "bg-neutral-100",
+                FrameClass: "bg-neutral-400",
+                IconBadgeClass: "border border-white/80",
+                Description: string.IsNullOrWhiteSpace(r.Description) ? null : r.Description,
+                IsActive: r.IsActive,
+                IconKey: r.IconKey,
+                Hp: r.Hp,
+                CustomHeaderHex: headerHex,
+                CustomFrameHex: string.IsNullOrWhiteSpace(r.CustomFrameHex) ? null : CardColorUtils.NormalizeHex(r.CustomFrameHex),
+                CustomSurfaceHex: string.IsNullOrWhiteSpace(r.CustomSurfaceHex) ? null : CardColorUtils.NormalizeHex(r.CustomSurfaceHex),
+                CustomIconDataUrl: string.IsNullOrWhiteSpace(r.IconDataUrl) ? null : r.IconDataUrl);
+        }
+
         var palette = CardDesignPalettes.FindByKey(r.PaletteKey);
         return new CardDesignOption(
             Id: r.Id,
             Name: r.Name,
-            Category: ParseCategory(r.Category),
+            Category: category,
             SwatchClass: palette.SwatchClass,
             HeaderClass: palette.HeaderClass,
             SoftSurfaceClass: palette.SoftSurfaceClass,
@@ -97,19 +112,24 @@ internal static class RowMapper
             Description: string.IsNullOrWhiteSpace(r.Description) ? null : r.Description,
             IsActive: r.IsActive,
             IconKey: r.IconKey,
-            Hp: r.Hp);
+            Hp: r.Hp,
+            CustomIconDataUrl: string.IsNullOrWhiteSpace(r.IconDataUrl) ? null : r.IconDataUrl);
     }
 
     public static CardDesignRow ToRow(CardDesignOption o) => new()
     {
         Id = o.Id,
         Name = o.Name,
-        Category = CategoryToDb(o.Category),
+        Category = o.Category,
         PaletteKey = CardDesignPalettes.InferPaletteKey(o),
         IconKey = o.EffectiveIconKey,
         Hp = o.Hp,
         Description = o.Description,
-        IsActive = o.IsActive
+        IsActive = o.IsActive,
+        CustomHeaderHex = o.CustomHeaderHex,
+        CustomFrameHex = o.CustomFrameHex,
+        CustomSurfaceHex = o.CustomSurfaceHex,
+        IconDataUrl = o.CustomIconDataUrl
     };
 
     public static NotificationKind ParseNotificationKind(string value) => value switch

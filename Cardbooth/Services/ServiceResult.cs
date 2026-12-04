@@ -19,3 +19,9 @@ public sealed record CardDesignSaveResult(bool Succeeded, CardDesignOption? Desi
     public static CardDesignSaveResult Ok(CardDesignOption design) => new(true, design);
     public static CardDesignSaveResult Fail(string message) => new(false, null, message);
 }
+
+public sealed record CardCategorySaveResult(bool Succeeded, CardCategoryOption? Category = null, string? ErrorMessage = null)
+{
+    public static CardCategorySaveResult Ok(CardCategoryOption category) => new(true, category);
+    public static CardCategorySaveResult Fail(string message) => new(false, null, message);
+}
