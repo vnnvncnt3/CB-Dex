@@ -36,6 +36,10 @@ public partial class BookingRequestFormModel : IValidatableObject
     [StringLength(500, ErrorMessage = "Notes cannot exceed 500 characters.")]
     public string? Notes { get; set; }
 
+    // Synced from SiteSettings for the currently selected date so client validation matches custom/Sunday hours.
+    public TimeOnly? AllowedOpenTime { get; set; }
+    public TimeOnly? AllowedCloseTime { get; set; }
+
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
         var today = DateOnly.FromDateTime(DateTime.Today);
@@ -61,10 +65,14 @@ public partial class BookingRequestFormModel : IValidatableObject
 
         if (StartTime is { } start && EndTime is { } end)
         {
-            if (start < BookingRules.OpenTime || end > BookingRules.CloseTime)
+            var (defaultOpen, defaultClose) = BookingRules.GetDefaultHours(EventDate);
+            var open = AllowedOpenTime ?? defaultOpen;
+            var close = AllowedCloseTime ?? defaultClose;
+
+            if (start < open || end > close)
             {
                 yield return new ValidationResult(
-                    $"Event times must be within operating hours ({BookingRules.OpenTime:h:mm tt} to {BookingRules.CloseTime:h:mm tt}).",
+                    $"Event times must be within operating hours ({open:h:mm tt} to {close:h:mm tt}).",
                     [nameof(StartTime), nameof(EndTime)]);
             }
             else if (end <= start)

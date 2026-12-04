@@ -104,6 +104,28 @@ public class SiteSettingsRow : BaseModel
 {
     [PrimaryKey("vendor_id")] public Guid VendorId { get; set; }
     [Column("christmas_mode")] public bool ChristmasMode { get; set; } = true;
+    [Column("weekday_open_time")] public string WeekdayOpenTime { get; set; } = "10:00:00";
+    [Column("weekday_close_time")] public string WeekdayCloseTime { get; set; } = "22:00:00";
+    [Column("sunday_open_time")] public string SundayOpenTime { get; set; } = "10:00:00";
+    [Column("sunday_close_time")] public string SundayCloseTime { get; set; } = "21:00:00";
+}
+
+[Table("site_settings")]
+public class SiteSettingsBasicRow : BaseModel
+{
+    [PrimaryKey("vendor_id")] public Guid VendorId { get; set; }
+    [Column("christmas_mode")] public bool ChristmasMode { get; set; } = true;
+}
+
+[Table("custom_date_hours")]
+public class CustomDateHoursRow : BaseModel
+{
+    [PrimaryKey("id")] public Guid Id { get; set; }
+    [Column("vendor_id", nullValueHandling: JsonIgnoreCondition.WhenWritingNull)] public Guid? VendorId { get; set; }
+    [Column("target_date")] public string TargetDate { get; set; } = string.Empty;
+    [Column("open_time")] public string OpenTime { get; set; } = string.Empty;
+    [Column("close_time")] public string CloseTime { get; set; } = string.Empty;
+    [Column("note")] public string? Note { get; set; }
 }
 
 [Table("vendor_notifications")]

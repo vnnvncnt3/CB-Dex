@@ -152,4 +152,11 @@ internal static class RowMapper
         IsRead: !string.IsNullOrWhiteSpace(r.ReadAt),
         RequestId: r.RequestId,
         EventDate: string.IsNullOrWhiteSpace(r.EventDate) ? null : ParseDate(r.EventDate));
+
+    public static CustomDateHours ToCustomDateHours(CustomDateHoursRow r) => new(
+        Id: r.Id,
+        Date: ParseDate(r.TargetDate),
+        OpenTime: ParseTime(r.OpenTime),
+        CloseTime: ParseTime(r.CloseTime),
+        Note: string.IsNullOrWhiteSpace(r.Note) ? null : r.Note);
 }
