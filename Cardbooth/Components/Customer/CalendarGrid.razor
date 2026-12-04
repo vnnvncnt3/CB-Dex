@@ -29,13 +29,19 @@
         {
             var date = new DateOnly(_visibleMonth.Year, _visibleMonth.Month, day);
             var state = GetState(date);
+            var hasCustom = state is DayState.Open or DayState.Selected && HasCustomHours(date);
 
             <button type="button"
                     @onclick="() => SelectAsync(date)"
                     disabled="@(state is DayState.Unavailable or DayState.Past)"
+                    title="@Tooltip(date, state)"
                     aria-label="@Label(date, state)"
-                    class="aspect-square rounded-lg text-sm transition-colors @DayClass(state)">
+                    class="relative aspect-square rounded-lg text-sm transition-colors @DayClass(state)">
                 @day
+                @if (hasCustom)
+                {
+                    <span class="absolute bottom-1 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-type-water" aria-hidden="true"></span>
+                }
             </button>
         }
     </div>
@@ -53,5 +59,12 @@
             <span class="inline-flex h-4 w-4 items-center justify-center rounded border border-neutral-300 bg-neutral-200 text-[9px] font-semibold text-neutral-500 line-through">12</span>
             <span>Unavailable</span>
         </span>
+        @if (MonthHasCustomHours)
+        {
+            <span class="inline-flex items-center gap-1.5">
+                <span class="inline-block h-2 w-2 rounded-full bg-type-water"></span>
+                <span>Custom hours</span>
+            </span>
+        }
     </div>
 </div>

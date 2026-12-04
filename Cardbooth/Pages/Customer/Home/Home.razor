@@ -28,7 +28,7 @@
                 <div class="mb-2 flex items-center justify-between gap-2">
                     <h2 class="text-xl">1. Pick a Date</h2>
                     <span class="rounded-full border border-neutral-300 bg-white px-2.5 py-0.5 text-xs font-semibold text-neutral-600">
-                        @BookingRules.OpenTime.ToString("h:mm tt", CultureInfo.InvariantCulture) – @BookingRules.CloseTime.ToString("h:mm tt", CultureInfo.InvariantCulture)
+                        @OperatingHoursBadge
                     </span>
                 </div>
 
@@ -69,7 +69,7 @@
 </main>
 
 <footer class="mt-12 border-t border-neutral-200 bg-white py-6 text-center text-xs text-neutral-500">
-    <p>CB-Dex · Cebu, Philippines · Operating hours assumption: 8:00 AM – 10:00 PM</p>
+    <p>CB-Dex · Cebu, Philippines · @FooterScheduleText</p>
     <p class="mt-1">
         <a href="/vendor/login" class="font-semibold text-neutral-700 underline hover:text-neutral-950">
             Vendor Dashboard Login

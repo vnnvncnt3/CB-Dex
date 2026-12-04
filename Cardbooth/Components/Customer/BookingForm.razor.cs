@@ -31,6 +31,8 @@ public partial class BookingForm : IDisposable
     [Inject] private IAvailabilityService Availability { get; set; } = default!;
     [Inject] private IBookingService BookingService { get; set; } = default!;
     [Inject] private ICardCatalogService CardCatalog { get; set; } = default!;
+    [Inject] private SiteSettings Settings { get; set; } = default!;
+    [Inject] private ISiteSettingsService SiteSettingsService { get; set; } = default!;
     [Inject] private IJSRuntime JS { get; set; } = default!;
 
     [Parameter] public DateOnly? SelectedDate { get; set; }
@@ -44,13 +46,32 @@ public partial class BookingForm : IDisposable
     private IEnumerable<CardCategoryOption> Categories =>
         ShowHolidayDesigns ? _categories : _categories.Where(c => !c.IsHolidayGated);
 
+    private EffectiveOperatingHours ActiveHours => Settings.GetHoursForDate(_form.EventDate);
+
     private string FormattedSelectedDate =>
         _form.EventDate is { } date
             ? date.ToString("dddd, MMMM d, yyyy", CultureInfo.InvariantCulture)
             : string.Empty;
 
-    private string OpenTimeValue => BookingRules.OpenTime.ToString("HH:mm", CultureInfo.InvariantCulture);
-    private string CloseTimeValue => BookingRules.CloseTime.ToString("HH:mm", CultureInfo.InvariantCulture);
+    private string OpenTimeValue => ActiveHours.OpenTime.ToString("HH:mm", CultureInfo.InvariantCulture);
+    private string CloseTimeValue => ActiveHours.CloseTime.ToString("HH:mm", CultureInfo.InvariantCulture);
+
+    private string OperatingHoursNotice
+    {
+        get
+        {
+            var h = ActiveHours;
+            var openText = h.OpenTime.ToString("h:mm tt", CultureInfo.InvariantCulture);
+            var closeText = h.CloseTime.ToString("h:mm tt", CultureInfo.InvariantCulture);
+            if (h.IsCustom)
+                return $"Custom hours for selected date: {openText} – {closeText}";
+            if (h.IsSunday)
+                return $"Sunday operating hours: {openText} – {closeText}";
+
+            var sunClose = Settings.SundayCloseTime.ToString("h:mm tt", CultureInfo.InvariantCulture);
+            return $"Operating hours: {openText} – {closeText} (Sundays close at {sunClose})";
+        }
+    }
 
     private string StartTimeValue =>
         _form.StartTime is { } time
@@ -84,14 +105,24 @@ public partial class BookingForm : IDisposable
     {
         InitializeForm(SelectedDate, SelectedDesignId);
         CardCatalog.CatalogChanged += OnCatalogChanged;
+        SiteSettingsService.SettingsChanged += OnSettingsChanged;
         _categories = await CardCatalog.GetCategoriesAsync();
         _activeDesigns = await CardCatalog.GetAllAsync(includeInactive: false);
+        SyncOperatingHoursBounds(adjustOutOfBounds: true);
     }
 
     public void Dispose()
     {
         CardCatalog.CatalogChanged -= OnCatalogChanged;
+        SiteSettingsService.SettingsChanged -= OnSettingsChanged;
     }
+
+    private void OnSettingsChanged() =>
+        _ = InvokeAsync(() =>
+        {
+            SyncOperatingHoursBounds(adjustOutOfBounds: true);
+            StateHasChanged();
+        });
 
     private void OnCatalogChanged() =>
         _ = InvokeAsync(async () =>
@@ -113,6 +144,7 @@ public partial class BookingForm : IDisposable
                 _confirmedRequest = null;
                 _copiedReference = false;
             }
+            SyncOperatingHoursBounds(adjustOutOfBounds: true);
             _editContext.NotifyFieldChanged(FieldIdentifier.Create(() => _form.EventDate));
         }
 
@@ -134,6 +166,40 @@ public partial class BookingForm : IDisposable
         _lastSyncedDate = selectedDate;
         _lastSyncedDesignId = designId;
         _editContext = new EditContext(_form);
+        SyncOperatingHoursBounds(adjustOutOfBounds: true);
+    }
+
+    private void SyncOperatingHoursBounds(bool adjustOutOfBounds)
+    {
+        var hours = ActiveHours;
+        _form.AllowedOpenTime = hours.OpenTime;
+        _form.AllowedCloseTime = hours.CloseTime;
+
+        if (!adjustOutOfBounds) return;
+
+        var changed = false;
+        if (_form.StartTime is { } start && start < hours.OpenTime)
+        {
+            _form.StartTime = hours.OpenTime;
+            changed = true;
+        }
+        if (_form.EndTime is { } end && end > hours.CloseTime)
+        {
+            _form.EndTime = hours.CloseTime;
+            changed = true;
+        }
+        if (_form.StartTime is { } s && _form.EndTime is { } e && e <= s)
+        {
+            _form.StartTime = hours.OpenTime;
+            _form.EndTime = hours.CloseTime;
+            changed = true;
+        }
+        if (changed)
+        {
+            _editContext.NotifyFieldChanged(FieldIdentifier.Create(() => _form.StartTime));
+            _editContext.NotifyFieldChanged(FieldIdentifier.Create(() => _form.EndTime));
+            _ = NotifyDetailsChangedAsync();
+        }
     }
 
     private bool HasValidationError(string fieldName) =>
