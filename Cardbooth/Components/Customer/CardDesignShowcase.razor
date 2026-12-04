@@ -2,9 +2,9 @@
     <div class="mb-3 space-y-1">
         <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-base">Card Template Preview</h3>
-            <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold @ActiveDesign.HeaderClass">
-                <span class="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full @ActiveDesign.IconBadgeClass">
-                    <TypeIcon DesignId="@ActiveDesign.Id" IconKey="@ActiveDesign.EffectiveIconKey" Size="xs" />
+            <span style="@ActiveDesign.HeaderStyle" class="inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold @ActiveDesign.HeaderClass">
+                <span style="@ActiveDesign.IconBadgeStyle" class="inline-flex h-4 w-4 shrink-0 items-center justify-center overflow-hidden rounded-full @ActiveDesign.IconBadgeClass">
+                    <TypeIcon DesignId="@ActiveDesign.Id" IconKey="@ActiveDesign.EffectiveIconKey" CustomIconUrl="@ActiveDesign.CustomIconDataUrl" Size="xs" />
                 </span>
                 <span class="max-w-[120px] truncate">@ActiveDesign.Name</span>
             </span>
@@ -18,12 +18,12 @@
                 aria-label="Select previous card design: @PreviousDesign.Name"
                 @onclick="SelectPreviousAsync"
                 class="z-0 -mr-4 w-16 shrink-0 -rotate-12 scale-90 cursor-pointer rounded-xl opacity-65 transition-all hover:-translate-x-1 hover:scale-95 hover:opacity-95 sm:-mr-3 sm:w-20">
-            <div class="rounded-xl p-1 shadow-md @PreviousDesign.FrameClass">
-                <div class="card-energy-texture overflow-hidden rounded-lg border border-black/15 @PreviousDesign.SoftSurfaceClass">
-                    <div class="flex items-center justify-between gap-1 px-1.5 py-1 text-[8px] font-extrabold @PreviousDesign.HeaderClass">
+            <div style="@PreviousDesign.FrameStyle" class="rounded-xl p-1 shadow-md @PreviousDesign.FrameClass">
+                <div style="@PreviousDesign.SurfaceStyle" class="card-energy-texture overflow-hidden rounded-lg border border-black/15 @PreviousDesign.SoftSurfaceClass">
+                    <div style="@PreviousDesign.HeaderStyle" class="flex items-center justify-between gap-1 px-1.5 py-1 text-[8px] font-extrabold @PreviousDesign.HeaderClass">
                         <span class="truncate">@PreviousDesign.Name</span>
-                        <span class="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full @PreviousDesign.IconBadgeClass">
-                            <TypeIcon DesignId="@PreviousDesign.Id" IconKey="@PreviousDesign.EffectiveIconKey" Size="xs" />
+                        <span style="@PreviousDesign.IconBadgeStyle" class="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center overflow-hidden rounded-full @PreviousDesign.IconBadgeClass">
+                            <TypeIcon DesignId="@PreviousDesign.Id" IconKey="@PreviousDesign.EffectiveIconKey" CustomIconUrl="@PreviousDesign.CustomIconDataUrl" Size="xs" />
                         </span>
                     </div>
                     <div class="p-1">
@@ -48,12 +48,12 @@
                 aria-label="Select next card design: @NextDesign.Name"
                 @onclick="SelectNextAsync"
                 class="z-0 -ml-4 w-16 shrink-0 rotate-12 scale-90 cursor-pointer rounded-xl opacity-65 transition-all hover:translate-x-1 hover:scale-95 hover:opacity-95 sm:-ml-3 sm:w-20">
-            <div class="rounded-xl p-1 shadow-md @NextDesign.FrameClass">
-                <div class="card-energy-texture overflow-hidden rounded-lg border border-black/15 @NextDesign.SoftSurfaceClass">
-                    <div class="flex items-center justify-between gap-1 px-1.5 py-1 text-[8px] font-extrabold @NextDesign.HeaderClass">
+            <div style="@NextDesign.FrameStyle" class="rounded-xl p-1 shadow-md @NextDesign.FrameClass">
+                <div style="@NextDesign.SurfaceStyle" class="card-energy-texture overflow-hidden rounded-lg border border-black/15 @NextDesign.SoftSurfaceClass">
+                    <div style="@NextDesign.HeaderStyle" class="flex items-center justify-between gap-1 px-1.5 py-1 text-[8px] font-extrabold @NextDesign.HeaderClass">
                         <span class="truncate">@NextDesign.Name</span>
-                        <span class="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full @NextDesign.IconBadgeClass">
-                            <TypeIcon DesignId="@NextDesign.Id" IconKey="@NextDesign.EffectiveIconKey" Size="xs" />
+                        <span style="@NextDesign.IconBadgeStyle" class="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center overflow-hidden rounded-full @NextDesign.IconBadgeClass">
+                            <TypeIcon DesignId="@NextDesign.Id" IconKey="@NextDesign.EffectiveIconKey" CustomIconUrl="@NextDesign.CustomIconDataUrl" Size="xs" />
                         </span>
                     </div>
                     <div class="p-1">

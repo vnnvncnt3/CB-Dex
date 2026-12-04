@@ -41,12 +41,17 @@ public partial class CardDesignShowcase : IDisposable
     {
         get
         {
+            var categories = CardCatalog.GetCategoriesSync();
             var filtered = ShowHolidayDesigns
                 ? _allActiveDesigns
-                : _allActiveDesigns.Where(d => d.Category != CardDesignCategory.HolidaySpecial).ToArray();
+                : _allActiveDesigns.Where(d => !IsHolidayDesign(d.Category, categories)).ToArray();
             return filtered.Count > 0 ? filtered : [CardDesigns.All[0]];
         }
     }
+
+    private static bool IsHolidayDesign(string categoryId, IReadOnlyList<CardCategoryOption> categories) =>
+        categories.FirstOrDefault(c => string.Equals(c.Id, categoryId, StringComparison.OrdinalIgnoreCase))?.IsHolidayGated
+        ?? string.Equals(categoryId, CardDesignCategory.HolidaySpecial, StringComparison.OrdinalIgnoreCase);
 
     private CardDesignOption ActiveDesign =>
         VisibleDesigns.FirstOrDefault(d => string.Equals(d.Id, SelectedDesignId, StringComparison.OrdinalIgnoreCase))

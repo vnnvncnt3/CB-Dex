@@ -18,7 +18,9 @@ public partial class CardTemplatePreview
     private string CardOuterClass =>
         $"tilt-card rounded-2xl p-2 shadow-xl ring-1 ring-black/15 {Design.FrameClass}";
 
-    private string TiltStyle => $"--base-ry: {BaseRotateY}deg;";
+    private string TiltStyle => string.IsNullOrEmpty(Design.FrameStyle)
+        ? $"--base-ry: {BaseRotateY}deg;"
+        : $"--base-ry: {BaseRotateY}deg; {Design.FrameStyle}";
 
     private string TypeBadgeClass => Design.IconBadgeClass;
 
@@ -26,7 +28,8 @@ public partial class CardTemplatePreview
     {
         CardDesignCategory.HolidaySpecial => "HOLIDAY",
         CardDesignCategory.PokemonType => "BASIC",
-        _ => "CARDBOOTH"
+        CardDesignCategory.Standard => "CARDBOOTH",
+        _ => "THEME"
     };
 
     private string CardTitle =>
