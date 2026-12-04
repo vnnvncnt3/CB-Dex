@@ -6,19 +6,57 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>CB-Dex — Gotta Snap 'Em All!</title>
     <base href="/" />
-    <link rel="stylesheet" href="css/tailwind.css" />
+    <link rel="stylesheet" href="css/tailwind.css?v=20261205" />
     <link rel="stylesheet" href="Cardbooth.styles.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="icon" type="image/png" href="favicon.png" />
+    <link rel="icon" type="image/png" href="favicon.png?v=20261205" />
+    <style>
+        .pokeball-loader {
+            position: relative;
+            display: inline-block;
+            width: 48px;
+            height: 48px;
+            flex-shrink: 0;
+            box-sizing: border-box;
+            border-radius: 9999px;
+            border: 3px solid #0a0a0a;
+            background: linear-gradient(to bottom, #dc2626 0 44%, #0a0a0a 44% 56%, #ffffff 56% 100%);
+            box-shadow: inset -3px -3px 0 rgba(0, 0, 0, 0.12);
+            animation: pokeball-rotate-z 1.1s linear infinite;
+        }
+
+        .pokeball-loader::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 18px;
+            height: 18px;
+            box-sizing: border-box;
+            transform: translate(-50%, -50%);
+            border-radius: 9999px;
+            background-color: #ffffff;
+            border: 5px double #0a0a0a;
+        }
+
+        @keyframes pokeball-rotate-z {
+            from {
+                transform: rotateZ(-45deg);
+            }
+            to {
+                transform: rotateZ(315deg);
+            }
+        }
+    </style>
 </head>
 
 <body>
     <div id="app">
         <div class="flex min-h-screen flex-col items-center justify-center gap-3 px-4 text-center">
-            <div class="inline-flex items-center gap-2 rounded-2xl border-4 border-neutral-400 bg-white px-5 py-3 shadow-md">
-                <span class="h-3 w-3 animate-ping rounded-full bg-accent"></span>
+            <div class="inline-flex flex-col items-center gap-3 rounded-2xl border-4 border-neutral-400 bg-white px-7 py-5 shadow-md" style="padding: 1.25rem 1.75rem;">
+                <div class="pokeball-loader" role="status" aria-label="Loading CB-Dex"></div>
                 <span class="text-sm font-extrabold tracking-tight text-neutral-950">Loading CB-Dex...</span>
             </div>
         </div>
@@ -31,7 +69,7 @@
     </div>
 
     <script src="_framework/blazor.webassembly.js"></script>
-    <script src="js/card-tilt.js" defer></script>
+    <script src="js/card-tilt.js?v=20261205" defer></script>
 </body>
 
 </html>
