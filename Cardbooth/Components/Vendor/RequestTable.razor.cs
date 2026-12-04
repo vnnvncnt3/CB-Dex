@@ -136,6 +136,9 @@ public partial class RequestTable
     private string DesignSwatchClass(string cardDesignId) =>
         CardCatalog.FindByIdSync(cardDesignId)?.SwatchClass ?? "bg-neutral-400";
 
+    private string DesignSwatchStyle(string cardDesignId) =>
+        CardCatalog.FindByIdSync(cardDesignId)?.SwatchStyle ?? string.Empty;
+
     private string DesignName(string cardDesignId) =>
         CardCatalog.GetDisplayNameSync(cardDesignId);
 }
