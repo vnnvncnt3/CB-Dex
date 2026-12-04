@@ -1,0 +1,278 @@
+@using System.Globalization
+
+<div class="space-y-6">
+    <!-- Weekly Operating Schedule -->
+    <div class="card-frame p-5">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+                <h2 class="text-base font-bold text-neutral-950">Weekly Operating Hours</h2>
+                <p class="mt-0.5 text-xs text-neutral-600">
+                    Set regular opening and closing times. Sundays automatically apply their own schedule unless overridden per date below.
+                </p>
+            </div>
+            <button type="button"
+                    @onclick="ResetWeeklyDefaults"
+                    class="rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-xs font-bold text-neutral-700 transition-colors hover:bg-neutral-100">
+                Reset Default (10 AM–10 PM / Sun 9 PM)
+            </button>
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(_weeklyError))
+        {
+            <div role="alert" class="mt-3 rounded-lg border border-holiday-red bg-type-fire-soft px-3 py-2 text-xs font-medium text-holiday-red">
+                @_weeklyError
+            </div>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(_weeklySuccess))
+        {
+            <div role="status" class="mt-3 rounded-lg border border-holiday-green bg-type-grass-soft px-3 py-2 text-xs font-medium text-holiday-green">
+                @_weeklySuccess
+            </div>
+        }
+
+        <div class="mt-4 grid gap-4 sm:grid-cols-2">
+            <div class="rounded-xl border border-neutral-200 bg-neutral-50/70 p-4">
+                <p class="text-xs font-extrabold uppercase tracking-wide text-neutral-800">Monday – Saturday</p>
+                <div class="mt-3 grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="weekday-open" class="block text-[11px] font-bold uppercase tracking-wide text-neutral-600">
+                            Start Time
+                        </label>
+                        <input id="weekday-open"
+                               type="time"
+                               value="@FormatInput(_weekdayOpen)"
+                               @onchange="OnWeekdayOpenChanged"
+                               class="field-input" />
+                    </div>
+                    <div>
+                        <label for="weekday-close" class="block text-[11px] font-bold uppercase tracking-wide text-neutral-600">
+                            End Time
+                        </label>
+                        <input id="weekday-close"
+                               type="time"
+                               value="@FormatInput(_weekdayClose)"
+                               @onchange="OnWeekdayCloseChanged"
+                               class="field-input" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="rounded-xl border border-neutral-200 bg-neutral-50/70 p-4">
+                <p class="text-xs font-extrabold uppercase tracking-wide text-neutral-800">Every Sunday</p>
+                <div class="mt-3 grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="sunday-open" class="block text-[11px] font-bold uppercase tracking-wide text-neutral-600">
+                            Start Time
+                        </label>
+                        <input id="sunday-open"
+                               type="time"
+                               value="@FormatInput(_sundayOpen)"
+                               @onchange="OnSundayOpenChanged"
+                               class="field-input" />
+                    </div>
+                    <div>
+                        <label for="sunday-close" class="block text-[11px] font-bold uppercase tracking-wide text-neutral-600">
+                            End Time
+                        </label>
+                        <input id="sunday-close"
+                               type="time"
+                               value="@FormatInput(_sundayClose)"
+                               @onchange="OnSundayCloseChanged"
+                               class="field-input" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-4 flex justify-end">
+            <button type="button"
+                    @onclick="SaveWeeklyHoursAsync"
+                    disabled="@_savingWeekly"
+                    class="rounded-xl bg-neutral-950 px-5 py-2.5 text-xs font-bold text-white transition-colors hover:bg-neutral-800 disabled:bg-neutral-400">
+                @(_savingWeekly ? "Saving..." : "Save Weekly Hours")
+            </button>
+        </div>
+    </div>
+
+    <!-- Custom Availability Hours by Date -->
+    <div class="grid gap-6 lg:grid-cols-12">
+        <div class="lg:col-span-5">
+            <div class="card-frame p-5">
+                <h2 class="text-base font-bold text-neutral-950">Custom Availability by Date</h2>
+                <p class="mt-0.5 text-xs text-neutral-600">
+                    Set custom start and end times for a specific date based on your availability.
+                </p>
+
+                @if (!string.IsNullOrWhiteSpace(_customError))
+                {
+                    <div role="alert" class="mt-3 rounded-lg border border-holiday-red bg-type-fire-soft px-3 py-2 text-xs font-medium text-holiday-red">
+                        @_customError
+                    </div>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(_customSuccess))
+                {
+                    <div role="status" class="mt-3 rounded-lg border border-holiday-green bg-type-grass-soft px-3 py-2 text-xs font-medium text-holiday-green">
+                        @_customSuccess
+                    </div>
+                }
+
+                <div class="mt-4 rounded-xl border border-neutral-300 bg-neutral-50/70 p-3">
+                    <div class="mb-3 flex items-center justify-between">
+                        <button type="button"
+                                @onclick="PreviousMonth"
+                                disabled="@(!CanGoPrevious)"
+                                aria-label="Previous month"
+                                class="rounded-lg px-2.5 py-1 text-base font-bold hover:bg-neutral-200 disabled:text-neutral-300">‹</button>
+
+                        <h3 class="text-sm font-extrabold text-neutral-950">
+                            @_visibleMonth.ToString("MMMM yyyy", CultureInfo.InvariantCulture)
+                        </h3>
+
+                        <button type="button"
+                                @onclick="NextMonth"
+                                aria-label="Next month"
+                                class="rounded-lg px-2.5 py-1 text-base font-bold hover:bg-neutral-200">›</button>
+                    </div>
+
+                    <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-neutral-500">
+                        @foreach (var name in DayNames)
+                        {
+                            <div>@name</div>
+                        }
+                    </div>
+
+                    <div class="mt-1 grid grid-cols-7 gap-1">
+                        @for (var i = 0; i < LeadingBlanks; i++)
+                        {
+                            <div></div>
+                        }
+
+                        @for (var day = 1; day <= DaysInMonth; day++)
+                        {
+                            var date = new DateOnly(_visibleMonth.Year, _visibleMonth.Month, day);
+                            var isPast = date < _today;
+                            var isSelected = date == _selectedDate;
+                            var hasCustom = Settings.FindCustomHours(date) is not null;
+
+                            <button type="button"
+                                    @onclick="() => SelectDate(date)"
+                                    disabled="@isPast"
+                                    class="relative aspect-square rounded-lg text-xs transition-colors @GetDayClass(date, isPast, isSelected)">
+                                @day
+                                @if (!isPast && hasCustom)
+                                {
+                                    <span class="absolute bottom-1 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-type-water" aria-hidden="true"></span>
+                                }
+                            </button>
+                        }
+                    </div>
+                </div>
+
+                <div class="mt-3 rounded-lg border border-neutral-200 bg-neutral-50 px-3 py-2 text-xs">
+                    <span class="font-bold text-neutral-900">Selected Date:</span>
+                    <span class="ml-1 text-neutral-600">
+                        @(_selectedDate is { } selected
+                            ? selected.ToString("dddd, MMMM d, yyyy", CultureInfo.InvariantCulture)
+                            : "Pick a date from the calendar above.")
+                    </span>
+                </div>
+
+                <div class="mt-3 grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="custom-date-open" class="block text-[11px] font-bold uppercase tracking-wide text-neutral-600">
+                            Start Time
+                        </label>
+                        <input id="custom-date-open"
+                               type="time"
+                               value="@FormatInput(_customOpen)"
+                               @onchange="OnCustomOpenChanged"
+                               class="field-input" />
+                    </div>
+                    <div>
+                        <label for="custom-date-close" class="block text-[11px] font-bold uppercase tracking-wide text-neutral-600">
+                            End Time
+                        </label>
+                        <input id="custom-date-close"
+                               type="time"
+                               value="@FormatInput(_customClose)"
+                               @onchange="OnCustomCloseChanged"
+                               class="field-input" />
+                    </div>
+                </div>
+
+                <div class="mt-3">
+                    <label for="custom-date-note" class="block text-[11px] font-bold uppercase tracking-wide text-neutral-600">
+                        Note (Optional)
+                    </label>
+                    <input id="custom-date-note"
+                           type="text"
+                           maxlength="120"
+                           @bind="_customNote"
+                           placeholder="e.g., Afternoon availability only"
+                           class="field-input" />
+                </div>
+
+                <button type="button"
+                        @onclick="SaveCustomDateHoursAsync"
+                        disabled="@(_savingCustom || _selectedDate is null)"
+                        class="mt-4 w-full rounded-xl bg-neutral-950 px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-neutral-800 disabled:bg-neutral-400">
+                    @(_savingCustom ? "Saving..." : "Save Custom Hours")
+                </button>
+            </div>
+        </div>
+
+        <div class="lg:col-span-7">
+            <div class="card-frame overflow-hidden">
+                <div class="border-b border-neutral-200 px-5 py-4">
+                    <h2 class="text-base font-bold text-neutral-950">Custom Availability Overrides (@UpcomingCustomHours.Count)</h2>
+                    <p class="mt-0.5 text-xs text-neutral-500">
+                        Dates listed here replace the default Mon–Sat or Sunday hours for customers.
+                    </p>
+                </div>
+
+                @if (UpcomingCustomHours.Count == 0)
+                {
+                    <div class="p-6 text-center text-xs text-neutral-500">
+                        No custom date hours set. Customers will see your weekly Mon–Sat and Sunday schedule.
+                    </div>
+                }
+                else
+                {
+                    <ul class="divide-y divide-neutral-200">
+                        @foreach (var entry in UpcomingCustomHours)
+                        {
+                            <li class="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 text-sm">
+                                <div>
+                                    <p class="font-bold text-neutral-950">
+                                        @entry.Date.ToString("ddd, MMM d, yyyy", CultureInfo.InvariantCulture)
+                                    </p>
+                                    <p class="text-xs font-semibold text-neutral-700">
+                                        @FormatDisplay(entry.OpenTime) – @FormatDisplay(entry.CloseTime)
+                                    </p>
+                                    @if (!string.IsNullOrWhiteSpace(entry.Note))
+                                    {
+                                        <p class="mt-0.5 text-xs text-neutral-500">@entry.Note</p>
+                                    }
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <button type="button"
+                                            @onclick="() => SelectDate(entry.Date)"
+                                            class="rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-xs font-bold text-neutral-700 transition-colors hover:bg-neutral-100">
+                                        Edit
+                                    </button>
+                                    <button type="button"
+                                            @onclick="() => DeleteCustomDateHoursAsync(entry.Id)"
+                                            class="rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-xs font-bold text-holiday-red transition-colors hover:bg-type-fire-soft">
+                                        Remove
+                                    </button>
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+</div>
