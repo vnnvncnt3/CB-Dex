@@ -1,13 +1,13 @@
 (() => {
     const prefersReducedMotion = () =>
-        window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches);
 
     const resetCard = (card) => {
         card.style.removeProperty("--rx");
         card.style.removeProperty("--ry");
         card.style.removeProperty("--px");
         card.style.removeProperty("--py");
-        card.removeAttribute("data-tilting");
+        delete card.dataset.tilting;
     };
 
     document.addEventListener("pointermove", (event) => {
@@ -21,11 +21,11 @@
         const px = Math.min(Math.max((event.clientX - rect.left) / rect.width, 0), 1);
         const py = Math.min(Math.max((event.clientY - rect.top) / rect.height, 0), 1);
 
-        const maxDeg = Number(card.getAttribute("data-tilt-max")) || 16;
+        const maxDeg = Number(card.dataset.tiltMax) || 16;
         const ry = (px - 0.5) * (maxDeg * 2);
         const rx = (0.5 - py) * (maxDeg * 2);
 
-        card.setAttribute("data-tilting", "true");
+        card.dataset.tilting = "true";
         card.style.setProperty("--px", `${(px * 100).toFixed(1)}%`);
         card.style.setProperty("--py", `${(py * 100).toFixed(1)}%`);
         card.style.setProperty("--rx", `${rx.toFixed(2)}deg`);
@@ -43,19 +43,11 @@
 
     window.cbdexCopyText = async (text) => {
         try {
-            if (navigator.clipboard && window.isSecureContext) {
-                await navigator.clipboard.writeText(text);
-                return true;
+            if (!navigator.clipboard || !window.isSecureContext) {
+                return false;
             }
-            const input = document.createElement("textarea");
-            input.value = text;
-            input.style.position = "fixed";
-            input.style.opacity = "0";
-            document.body.appendChild(input);
-            input.select();
-            const ok = document.execCommand("copy");
-            document.body.removeChild(input);
-            return ok;
+            await navigator.clipboard.writeText(text);
+            return true;
         } catch {
             return false;
         }

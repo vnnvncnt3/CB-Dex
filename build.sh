@@ -9,12 +9,12 @@ export DOTNET_NOLOGO=1
 export DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1
 
 echo "Installing .NET 8 SDK..."
-curl -sSL https://dot.net/v1/dotnet-install.sh -o dotnet-install.sh
+curl --proto '=https' --tlsv1.2 -sSL https://dot.net/v1/dotnet-install.sh -o dotnet-install.sh
 bash dotnet-install.sh --channel 8.0 --install-dir "$DOTNET_ROOT"
 
 echo "Building Tailwind CSS..."
-if [ ! -d node_modules ]; then
-  npm ci --no-audit --no-fund
+if [[ ! -d node_modules ]]; then
+  npm ci --ignore-scripts --no-audit --no-fund
 fi
 npm run css:build
 
