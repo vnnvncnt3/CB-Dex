@@ -1,64 +1,58 @@
 ﻿# CB-Dex Web Reservation System
 
-A mobile-friendly reservation site for a Pokémon-themed photobooth — *"Gotta Snap 'Em All!"*.
-Built with Blazor WebAssembly (`.NET 8`), Tailwind CSS `3.4.17`, and interface-based services ready for Supabase integration.
+A mobile-friendly reservation site for **Cardbooth** (a Pokémon-themed photobooth) — *"Gotta Snap 'Em All!"*.
+Built with **Blazor WebAssembly (`.NET 8`)**, **Tailwind CSS `3.4.17`**, and **Supabase** (PostgreSQL, Auth, Row Level Security, RPCs, and Realtime).
 
 ## Project Layout (Standalone Blazor WebAssembly)
 
-- **`Cardbooth/`** (`Microsoft.NET.Sdk.BlazorWebAssembly`): Standalone browser WebAssembly app (`wwwroot/index.html`, `App.razor`, `Program.cs`). Contains all interactive pages (`Pages/Customer/`, `Pages/Vendor/`), components (`Components/Customer/`, `Components/Vendor/`, `Components/Shared/`, `Components/Layout/`), domain/form models (`Models/`), static assets (`wwwroot/`), and Supabase-ready service abstractions (`Services/`).
+- **`Cardbooth/`** (`Microsoft.NET.Sdk.BlazorWebAssembly`): Standalone browser WebAssembly app (`wwwroot/index.html`, `App.razor`, `Program.cs`). Contains customer and vendor pages (`Pages/`), modular `.razor` + `.razor.cs` code-behind components (`Components/`), models (`Models/`), Supabase service implementations (`Services/`), Data rows/mappers/session persistence (`Data/`), and SQL migrations (`database/`).
+- **`vercel.json` & `build.sh`**: Static deployment configuration and SPA fallback rewrite rules for **Vercel**.
 
 ## Prerequisites & Local Setup
 
 - [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) (`8.0.x`)
-- [Node.js](https://nodejs.org/) (only required when editing Tailwind styles; the built `Cardbooth/wwwroot/css/tailwind.css` is committed so `dotnet run` works without Node)
+- [Node.js](https://nodejs.org/) (for building Tailwind CSS)
+- A configured [Supabase](https://supabase.com/) project with `Cardbooth/wwwroot/appsettings.json` pointing to your `Supabase:Url` and `Supabase:PublishableKey` (`sb_publishable_...` only — never commit secret/service-role keys).
 
-### Build Tailwind CSS (when editing `.razor`, `.cs`, or `Styles/tailwind.css`)
+### 1. Run Supabase SQL Migrations (in order)
+
+Run the scripts in `Cardbooth/database/` in your Supabase **SQL Editor**:
+1. `01_schema.sql` — core tables (`vendors`, `vendor_members`, `card_designs`, `booking_requests`, `blocked_dates`, `vendor_notifications`, `site_settings`)
+2. `02_seed_core.sql` — initial vendor, site settings, and starter card templates
+3. `03_rls.sql` — row-level security policies and minimal `GRANT` permissions
+4. `04_functions.sql` — `SECURITY DEFINER` RPCs for booking submission, masked lookup, approval, declining, cancellation, and blocking
+5. `05_notifications_realtime.sql` — realtime notification triggers and publication
+6. `06_card_design_order.sql` — card catalog sort order
+7. `07_categories_custom_colors_icons.sql` — dynamic `card_categories`, custom hex palette columns, and `icon_data_url`
+8. `08_operating_hours_and_custom_availability.sql` — configurable Mon–Sat / Sunday hours (`10:00 AM – 10:00 PM`, Sunday `10:00 AM – 9:00 PM`) and `custom_date_hours` overrides
+
+### 2. Build Tailwind CSS & Run Locally
 
 ```powershell
 npm install
 npm run css:build
-```
-
-For live CSS rebuilds during development:
-
-```powershell
-npm run css:watch
-```
-
-### Run the Application
-
-```powershell
 dotnet run --project Cardbooth
 ```
 
 Open the local URL printed in the terminal.
 
-## Implemented Features (Tier 1 & Tier 2)
+## Implemented Features
 
-### Customer (`/`)
-- Monthly `CalendarGrid` with open, selected, unavailable (struck-through + `aria-label`), and past date states.
-- `BookingForm` with DataAnnotations validation: required fields, Philippine mobile number format (`09XXXXXXXXX` or `+639XXXXXXXXX`), operating hours bounds, and submit-time availability re-check.
-- Cebu quick-fill venue suggestions (`3F, Ayala Malls Central Bloc, IT Park (CR8 Cebu)`, `USC AS Building`, `USC Talamban Campus`).
-- Visual CSS-only card template picker and live `CardTemplatePreview` grouped into **Standard Themes**, **Holiday Special (Christmas)**, and **Pokémon Type Themes**.
-- Seasonal Christmas announcement banner controlled by `SiteSettings.ChristmasMode`.
+### Customer (`/` & `/track`)
+- Monthly `CalendarGrid` with open, selected, unavailable (grey struck-through + `aria-label`), custom-hours indicators, and past date states.
+- `BookingForm` with DataAnnotations + server RPC validation: Philippine mobile format (`09XXXXXXXXX` or `+639XXXXXXXXX`), dynamic per-date operating hours bounds (**10:00 AM – 10:00 PM** Mon–Sat, **10:00 AM – 9:00 PM** every Sunday, plus admin custom date overrides), Cebu quick-fill venues, double-submit protection, and top booking receipt with smooth auto-scroll.
+- Interactive 3D-tilt `CardDesignShowcase` and `HolidayPromoDeck` (toggled via `ChristmasMode`).
+- Self-service Booking Lookup & QR Ticket (`/track`) with phone number masking.
 
-### Vendor (`/vendor/login`, `/vendor`)
-- Placeholder login screen (`/vendor/login`) and route-guarded dashboard (`/vendor`) with sign-out.
-- Request list (desktop table + mobile cards) with status filter (`All`, `Pending`, `Approved`, `Declined`) and text+symbol `StatusBadge`.
-- `Approve` (blocks date; disabled on already-blocked dates without auto-declining other pending requests), `Decline` (keeps date open), and `Cancel Booking` (sets approved request to `Declined` and removes its block).
-- `BlockDateForm` to block manual dates (rest days/maintenance) and unblock manual blocks.
+### Vendor (`/vendor/login` & `/vendor`)
+- Supabase Auth login (`/vendor/login`) with `BrowserSessionPersistence`, verified against `vendor_members` and enforced server-side via PostgreSQL RLS.
+- **Booking Requests:** Filterable table/cards (`All`, `Pending`, `Approved`, `Declined`) with `Approve` (blocks date), `Decline` (keeps date open), and `Cancel Booking` (restores open date).
+- **Blocked Dates:** Interactive `BlockDateForm` calendar to add/remove manual blocks.
+- **Card Catalog:** Add/edit/reorder templates, manage dynamic categories, pick custom hex palettes with a Canva-style color wheel, and upload transparent `.png`/`.svg` theme logos.
+- **Settings:** Toggle Christmas Mode, edit weekly Mon–Sat and Sunday hours, configure custom availability hours per date, and **Change Admin Password** (re-verifies current password before updating Supabase Auth credentials).
 
-## Assumptions & Fake Services
+## Deploying to Vercel
 
-- **Operating Hours:** Assumed `8:00 AM` to `10:00 PM` (`BookingRules.OpenTime` / `BookingRules.CloseTime`), subject to vendor confirmation.
-- **Minimum Notice:** `BookingRules.MinNoticeDays = 0` (past dates disabled; today bookable).
-- **Single-Day Availability:** One booth, one event per date.
-- **Temporary In-Memory Backend:** `FakeCardboothStore` and `Fake*` services (`FakeAvailabilityService`, `FakeBookingService`, `FakeBlockService`, `FakeAuthService`) are marked with `// TODO:` comments for manual Supabase replacement. The placeholder vendor login provides UI navigation only, not real security.
-
-## References & Inspirations
-
-- **UI Layout & Card Design Inspiration:** Reference wireframes/mockups provided by the owner (calendar/date-picker states, split reservation layout, trading card anatomy). All card graphics in the app are original CSS-only placeholders; no Pokémon-owned images or third-party assets are included.
-- **Code Style & Structure:** `vnnvncnt3/Vestige` (one-folder-per-page `.razor` + `.razor.cs` code-behind pattern; adapted to Blazor WebAssembly).
-- **Request Triage Patterns:** `kworuu/civic-guard` (request table and approve/reject workflow concepts).
-- **Calendar Component Ideas:** `tossnet/Blazor-Calendar` (MIT, monthly parameter/event inspiration; `CalendarGrid` is custom-built for `.NET 8`).
-- **3D Card Hover Tilt & Glare Ideas:** `joshmurr/css-card` and the provided card-carousel hover snippet (CSS variable pointer-tracking tilt and perspective concepts; rewritten from scratch with touch/pointer support, accessible rotate buttons, and `prefers-reduced-motion`).
+1. Connect this GitHub repository in **Vercel** (root directory `.`).
+2. `vercel.json` automatically detects `framework: null`, runs `bash ./build.sh` (installs `.NET 8`, builds Tailwind CSS, runs `dotnet publish Cardbooth/Cardbooth.csproj -c Release -o release`), serves `release/wwwroot`, and rewrites client routes (`/vendor`, `/vendor/login`, `/track`) to `/index.html` so sub-page refreshes never return `404`.
+3. Ensure `Cardbooth/wwwroot/appsettings.json` contains your live `Supabase:Url` and `Supabase:PublishableKey` (`sb_publishable_...`), and remember free-tier Supabase projects pause after 7 days of inactivity—restore from the Supabase dashboard if paused.
