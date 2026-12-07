@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "bash ./build.sh",
+  "outputDirectory": "release/wwwroot",
+  "rewrites": [
+    {
+      "source": "/((?!_framework/|_content/|css/|js/|appsettings\\.json|appsettings\\.Development\\.json|favicon\\.png|Cardbooth\\.styles\\.css|index\\.html).*)",
+      "destination": "/index.html"
+    }
+  ]
+}

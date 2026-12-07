@@ -482,3 +482,9 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Vercel / CI build outputs
+.dotnet/
+dotnet-install.sh
+release/
+.vercel/
