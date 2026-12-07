@@ -59,6 +59,48 @@ public class SupabaseAuthService : IAuthService, IDisposable
         }
     }
 
+    public async Task<ServiceResult> ChangePasswordAsync(string currentPassword, string newPassword)
+    {
+        var email = CurrentVendorEmail;
+        if (string.IsNullOrWhiteSpace(email))
+            return ServiceResult.Fail("Your vendor session has expired. Please sign in again.");
+
+        try
+        {
+            // Re-verify the current password before updating credentials.
+            var verified = await _db.Auth.SignIn(email, currentPassword);
+            if (verified?.User is null)
+                return ServiceResult.Fail("Current password is incorrect.");
+        }
+        catch (GotrueException)
+        {
+            return ServiceResult.Fail("Current password is incorrect.");
+        }
+        catch (Exception ex)
+        {
+            return ServiceResult.Fail(DbErrors.Handle("verify password", ex));
+        }
+
+        try
+        {
+            var updated = await _db.Auth.Update(new UserAttributes { Password = newPassword });
+            if (updated is null)
+                return ServiceResult.Fail("Could not update password. Please try again.");
+
+            return ServiceResult.Ok();
+        }
+        catch (GotrueException ex)
+        {
+            return ServiceResult.Fail(string.IsNullOrWhiteSpace(ex.Message)
+                ? "Could not update password. Choose a stronger password and try again."
+                : ex.Message);
+        }
+        catch (Exception ex)
+        {
+            return ServiceResult.Fail(DbErrors.Handle("change password", ex));
+        }
+    }
+
     public async Task SignOutAsync()
     {
         try { await _db.Auth.SignOut(SignOutScope.Local); }
